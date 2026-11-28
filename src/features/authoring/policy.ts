@@ -3,6 +3,10 @@ import { draftQuestion, type DraftQuestion } from '../assessment/policy.ts';
 import { guidedTemplate, readyToPublishLab } from '../guided/policy.ts';
 import type { Role } from '../identity/policy';
 
+export const maxCourseQuizzes = 120;
+export const maxCourseGuidedLabs = 100;
+const maxDraftBytes = 2 * 1024 * 1024;
+
 export const authorRoles = ['OWNER', 'ADMIN', 'INSTRUCTOR'] as const;
 export function canManageAuthorContent(actor: { id: string; role: Role }, ownerId: string | null) {
   return actor.role === 'OWNER' || actor.role === 'ADMIN' || (actor.role === 'INSTRUCTOR' && actor.id === ownerId);
@@ -22,8 +26,8 @@ export const documentSchema = z.strictObject({
   slug, position: z.number().int().min(0).max(100000),
   translations: localized(z.object({ title, summary: z.string().trim().max(3000) })),
   modules: z.array(moduleSchema).max(40),
-  quizzes: z.array(quiz).max(10).optional(),
-  guidedLabs: z.array(guidedTemplate).max(20).optional(),
+  quizzes: z.array(quiz).max(maxCourseQuizzes).optional(),
+  guidedLabs: z.array(guidedTemplate).max(maxCourseGuidedLabs).optional(),
 }).superRefine((document, context) => {
   const ids = document.modules.flatMap((courseModule) => [
     courseModule.id, ...courseModule.lessons.flatMap((lesson) => [lesson.id, ...lesson.blocks.map((block) => block.id)]),
@@ -31,7 +35,7 @@ export const documentSchema = z.strictObject({
   ids.push(...(document.quizzes ?? []).flatMap((quiz) => [quiz.id, ...quiz.questions.map((question) => question.id)]));
   ids.push(...(document.guidedLabs ?? []).flatMap((lab) => [lab.id, ...lab.checkpoints.map((step) => step.id)]));
   if (new Set(ids).size !== ids.length) context.addIssue({ code: 'custom', message: 'Duplicate content IDs' });
-  if (new TextEncoder().encode(JSON.stringify(document)).length > 350000) {
+  if (new TextEncoder().encode(JSON.stringify(document)).length > maxDraftBytes) {
     context.addIssue({ code: 'custom', message: 'Draft is too large' });
   }
 });

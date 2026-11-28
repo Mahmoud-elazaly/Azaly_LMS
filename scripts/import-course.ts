@@ -16,7 +16,7 @@ async function main() {
   const summary = {
     slug: document.slug, modules: document.modules.length,
     lessons: document.modules.reduce((total, module) => total + module.lessons.length, 0),
-    quizzes: document.quizzes?.length ?? 0, warnings,
+    quizzes: document.quizzes?.length ?? 0, guidedLabs: document.guidedLabs?.length ?? 0, warnings,
   };
   if (!values.apply) {
     console.log(JSON.stringify({ status: 'validated', ...summary }));

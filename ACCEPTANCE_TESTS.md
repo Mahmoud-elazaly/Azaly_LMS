@@ -109,3 +109,9 @@ The browser scenario verifies practice feedback and reset, canonical Studio and 
 The cumulative gate runs `course-visibility-permissions.sql` through the established PostgreSQL runner. It checks definer owners, search paths, execution grants, the original snapshot boundary, instructor ownership, and the Student enrollment lookup from two learner identities.
 
 Chromium exercises a private draft, English-only publication, saved bilingual changes, and republishing. The first learner resumes the original revision and progress, including an English continuation link when opening the newer Arabic catalog entry. A fresh learner sees the new lesson, quiz, and Guided Lab in both locales. Catalog detail, Studio and Learn are checked at 390×844, 1280×800 and 1440×900 under Light, Dark and both System preferences. [Gate evidence](PLANS.md#course-publication-and-enrollment-visibility)
+
+## Published syllabus and Docker Mastery
+
+- Start with a private imported course and verify public detail returns 404. Publish it and verify one catalog entry, seven expandable modules, 19 lessons, 24 Guided Labs and 19 quizzes in both languages. The cumulative gate uses a synthetic archive with the same counts and a document larger than the prior draft limit. Grading keys and instructor material for the real course stay in the local course package.
+- Test keyboard disclosure, the language switcher and Light, Dark and System themes at 390×844, 1280×800 and 1440×900. Start the course in Arabic, continue in English, and confirm the same lesson is rendered with LTR code.
+- Under the catalog role, verify the exact title-only payload and denial for superseded, scheduled, withdrawn, unpublished and unavailable-language revisions. Confirm the catalog role cannot select snapshots. [Gate evidence](PLANS.md#published-syllabus-and-docker-mastery)

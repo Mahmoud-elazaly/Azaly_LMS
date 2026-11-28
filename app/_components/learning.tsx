@@ -42,7 +42,7 @@ export function EnrollButton({ slug, locale }: { slug: string; locale: Locale })
   }
 
   return <div>
-    <button type="button" className="identity-button" onClick={() => void enroll()} disabled={pending}>{pending ? text.pending : text.enroll}</button>
+    <button type="button" className="identity-button primary-action course-landing-action" onClick={() => void enroll()} disabled={pending}>{pending ? text.pending : text.enroll}</button>
     {failed && <p role="alert">{text.unavailable}</p>}
   </div>;
 }

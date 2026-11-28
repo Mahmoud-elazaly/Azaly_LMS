@@ -6,7 +6,7 @@ const ignoredNames = new Set(['.git', 'node_modules', '__MACOSX', '.DS_Store']);
 const binaryExtension = /\.(?:7z|bin|class|dll|exe|gif|gz|ico|jar|jpeg|jpg|mp[34]|pdf|png|so|tar|wasm|webp|woff2?|zip)$/i;
 const maxInputBytes = 2 * 1024 * 1024;
 const maxEntryBytes = 120_000;
-const maxEntries = 300;
+const maxEntries = 550;
 
 export type ImportWarning = { code: 'ignored_path' | 'ignored_binary' | 'unmapped_file' | 'unmatched_quiz_pair'; path: string };
 export class ImportError extends Error {

@@ -74,3 +74,9 @@ Additive migration `0014_course_publication_visibility` adds two scoped read fun
 
 - `authoring.studio_course(text, uuid)` delegates the draft read to the existing course command and includes the latest publication number and a JSONB equality result for the saved draft.
 - `learning.enrollment_access(text, text, uuid)` checks the live Student session and looks up an owned enrollment by course slug or enrollment ID. It returns the enrollment ID, pinned revision number, and locales for that revision. The public reader continues to use catalog metadata and receives no access to either function.
+
+## Public syllabus projection
+
+Migration `0015_published_course_syllabus` adds a read-only function and role without replacing stored snapshots or touching any content identities. `public.course_syllabus` returns arrays of titles in snapshot order. It checks eligibility even if called directly with a version ID. The role can read only the required catalog and snapshot columns. Existing snapshots with no document retain their metadata-only landing page.
+
+The draft model allows up to 120 quizzes, 100 Guided Labs, and 2 MiB of serialized application JSON. The database allows up to 2,300,000 bytes of PostgreSQL JSONB text for import and save, which includes internal formatting. The existing native Guided Lab and question triggers still apply. Courses imported under the canonical slug keep IDs derived from that slug and stable keys. The installer does not rename published legacy slugs or transfer enrollment IDs.

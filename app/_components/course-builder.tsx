@@ -13,7 +13,7 @@ import { SnippetLines } from './snippet-lines';
 import { GuidedLabFields } from './guided-lab-authoring';
 import { OrderedControls, replace } from './ordered-fields';
 import { builderCopy } from '@/features/authoring/copy';
-import type { CourseDocument, StudioCourse, Mutation } from '@/features/authoring/policy';
+import { maxCourseQuizzes, type CourseDocument, type StudioCourse, type Mutation } from '@/features/authoring/policy';
 import { direction, type Locale } from '@/i18n/locales';
 
 type Labels = ReturnType<typeof builderCopy>;
@@ -263,7 +263,7 @@ function QuizFields({ document, setDocument, language, text, locale, bank }: {
         onChange={(value) => setQuizzes(replace(quizzes, index, value))} />
       <OrderedControls items={quizzes} index={index} onChange={setQuizzes} text={text} />
     </div>)}
-    <button type="button" className="identity-button" onClick={() => setQuizzes([
+    <button type="button" className="identity-button" disabled={quizzes.length >= maxCourseQuizzes} onClick={() => setQuizzes([
       ...quizzes, { id: crypto.randomUUID(), titles: {}, questions: [] },
     ])}>{text.addQuiz}</button>
   </>;
