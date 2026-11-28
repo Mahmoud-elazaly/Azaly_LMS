@@ -67,3 +67,10 @@ Migration `0013_multi_track_real_labs` expands the existing template, checker-pa
 `real_lab.student(text,text,uuid,text)` takes the approved template version at launch and stores it on `real_lab.attempts`. The existing three-argument signature defaults new launches to NGINX. Replaying a launch ID with its original version returns the attempt. Reusing that ID with a different version conflicts. Grants and jobs return the attempt's stored template. The worker finish function accepts only the paired checker version on a live validation lease. The unchanged provenance constraint requires both observed criteria to succeed before a check can be stored as `SYSTEM_VERIFIED`.
 
 The existing mastery projection reads the new mappings and verified checks for the signed-in learner. Eligible lab items without verified results remain in the remediation queue. A verified result supplies full lab credit after workspace teardown. [Phase 9 scoring](#phase-9-concept-ontology-and-mastery) · [Phase 12 evidence](PLANS.md#phase-12--multi-track-real-labs-expansion)
+
+## Course visibility projections
+
+Additive migration `0014_course_publication_visibility` adds two scoped read functions in the existing database. No table or content row changes are required.
+
+- `authoring.studio_course(text, uuid)` delegates the draft read to the existing course command and includes the latest publication number and a JSONB equality result for the saved draft.
+- `learning.enrollment_access(text, text, uuid)` checks the live Student session and looks up an owned enrollment by course slug or enrollment ID. It returns the enrollment ID, pinned revision number, and locales for that revision. The public reader continues to use catalog metadata and receives no access to either function.

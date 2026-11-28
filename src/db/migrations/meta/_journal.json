@@ -99,6 +99,13 @@
       "when": 1795825867807,
       "tag": "0013_multi_track_real_labs",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1795900594874,
+      "tag": "0014_course_publication_visibility",
+      "breakpoints": true
     }
   ]
 }

@@ -38,6 +38,7 @@ export const documentSchema = z.strictObject({
 
 export type CourseDocument = z.infer<typeof documentSchema>;
 export type CourseDraft = { id: string; version: number; visibility: 'draft' | 'published' | 'withdrawn'; document: CourseDocument };
+export type StudioCourse = CourseDraft & { publication: { revision: number; matchesDraft: boolean } | null };
 export type BuilderCourse = Pick<CourseDraft, 'id'> & Pick<CourseDocument, 'slug' | 'translations'>;
 
 function readyQuestion(question: DraftQuestion, locale: 'ar' | 'en') {

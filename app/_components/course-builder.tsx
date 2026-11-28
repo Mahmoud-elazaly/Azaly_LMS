@@ -13,7 +13,7 @@ import { SnippetLines } from './snippet-lines';
 import { GuidedLabFields } from './guided-lab-authoring';
 import { OrderedControls, replace } from './ordered-fields';
 import { builderCopy } from '@/features/authoring/copy';
-import type { CourseDocument, CourseDraft, Mutation } from '@/features/authoring/policy';
+import type { CourseDocument, StudioCourse, Mutation } from '@/features/authoring/policy';
 import { direction, type Locale } from '@/i18n/locales';
 
 type Labels = ReturnType<typeof builderCopy>;
@@ -284,7 +284,7 @@ function DraftPreview({ document, locale, selection }: {
 }
 
 export function CourseEditor({ locale, draft, bank, lessonId }: {
-  locale: Locale; draft: CourseDraft; bank: BankQuestion[]; lessonId?: string;
+  locale: Locale; draft: StudioCourse; bank: BankQuestion[]; lessonId?: string;
 }) {
   const router = useRouter();
   const text = builderCopy(locale);
@@ -303,6 +303,7 @@ export function CourseEditor({ locale, draft, bank, lessonId }: {
   const [pending, setPending] = useState(false);
   const [feedback, setFeedback] = useState<{ error: boolean; message: string }>();
   const dirty = saved !== document;
+  const publication = draft.version === version ? draft.publication : null;
 
   function select(next: Selection | undefined) {
     setSelection(next);
@@ -327,10 +328,8 @@ export function CourseEditor({ locale, draft, bank, lessonId }: {
     try {
       const result = await send(operation === 'save' ? { ...base, operation, document } : { ...base, operation });
       setVersion(result.version);
-      if (operation === 'archive') {
-        router.push(`/${locale}/builder`);
-        router.refresh();
-      }
+      if (operation === 'archive') router.push(`/${locale}/builder`);
+      router.refresh();
       if (operation === 'save') setSaved(document);
       if (operation === 'publish') setVisibility('published');
       if (operation === 'unpublish') setVisibility('withdrawn');
@@ -361,6 +360,15 @@ export function CourseEditor({ locale, draft, bank, lessonId }: {
         <button type="button" className="identity-button" disabled={pending} onClick={() => void submit('archive')}>{text.archive}</button>
       </div>
       {feedback && <p role={feedback.error ? 'alert' : 'status'}>{feedback.message}</p>}
+    </div>
+    <div className="notice">
+      {visibility === 'draft' && <p>{text.draftPrivate}</p>}
+      {visibility === 'withdrawn' && <p>{text.draftWithdrawn}</p>}
+      {visibility === 'published' && <>
+        {publication && <p>{text.catalogRevision(publication.revision)}</p>}
+        {publication?.matchesDraft === false && <p>{text.draftAhead}</p>}
+        <p>{text.enrollmentPin}</p>
+      </>}
     </div>
     <nav className="builder-controls studio-links" aria-label={text.builderSections}>
       <a href="#studio-metadata">{text.overview}</a>

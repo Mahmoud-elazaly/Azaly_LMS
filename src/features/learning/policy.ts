@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { Locale } from '../../i18n/locales';
 import { slug } from '../authoring/policy';
 
 export const studentRoles = ['STUDENT'] as const;
@@ -25,4 +26,9 @@ export type LearnerInput = z.infer<typeof learnerInput>;
 
 export function progressPercent(completed: number, total: number): number {
   return total === 0 ? 0 : Math.round((completed / total) * 100);
+}
+
+
+export function enrollmentLocale(languages: readonly Locale[], preferred: Locale): Locale | undefined {
+  return languages.includes(preferred) ? preferred : languages[0];
 }

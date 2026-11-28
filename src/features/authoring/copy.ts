@@ -20,6 +20,11 @@ const en = {
   builderSections: 'Course editing sections', overview: 'Overview', quizzes: 'Quizzes', guidedLabs: 'Guided Labs',
   untitledModule: 'Untitled module', untitledLesson: 'Untitled lesson',
   confirmRemove: 'Remove this item from the draft?',
+  draftPrivate: 'This draft is private. Publish it to list its completed languages in the catalog.',
+  draftWithdrawn: 'This course is withdrawn. Publish it again to restore its catalog listing.',
+  catalogRevision: (revision: number) => `The catalog shows revision ${revision}.`,
+  draftAhead: 'The saved draft has unpublished changes. Republish to make them available for new enrollments.',
+  enrollmentPin: 'Existing learners continue on the revision they enrolled in.',
 };
 const ar: typeof en = {
   builder: 'منشئ الدورات', preview: 'معاينة المسودة', create: 'إنشاء دورة', slug: 'معرّف الدورة', position: 'ترتيب الدليل',
@@ -41,6 +46,11 @@ const ar: typeof en = {
   builderSections: 'أقسام تحرير الدورة', overview: 'بيانات الدورة', quizzes: 'الاختبارات', guidedLabs: 'المعامل الموجّهة',
   untitledModule: 'وحدة بدون عنوان', untitledLesson: 'درس بدون عنوان',
   confirmRemove: 'تحذف العنصر ده من المسودة؟',
+  draftPrivate: 'المسودة دي خاصة. انشرها عشان اللغات المكتملة تظهر في دليل الدورات.',
+  draftWithdrawn: 'الدورة دي اتسحبت من الدليل. انشرها تاني عشان ترجع تظهر.',
+  catalogRevision: (revision: number) => `الدليل بيعرض الإصدار ${new Intl.NumberFormat('ar-EG').format(revision)}.`,
+  draftAhead: 'فيه تغييرات محفوظة في المسودة ولسه ما اتنشرتش. انشرها تاني عشان تبقى متاحة للي هيسجّلوا جديد.',
+  enrollmentPin: 'اللي سجّلوا قبل كده هيكمّلوا على الإصدار اللي سجّلوا فيه.',
 };
 
 export function builderCopy(locale: Locale) { return locale === 'ar' ? ar : en; }

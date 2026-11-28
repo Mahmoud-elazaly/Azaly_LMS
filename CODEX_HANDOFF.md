@@ -1,6 +1,6 @@
 # Azaly LMS application handover
 
-**Reviewed 2026-11-28.** The released baseline is Phase 12, `v1.1.0`, at merge commit `41ed76e9423f17175e514459a876c7f3945977d5`. Azaly LMS is a self-hosted Arabic and English LMS for infrastructure and DevOps training. It ships a public catalog, invitation-only accounts, course authoring, learner progress and assessments, Guided Labs, isolated multi-track Real Labs, course import, mastery analytics, and mock technical interviews. [Release](https://github.com/Mahmoud-elazaly/Azaly_LMS/releases/tag/v1.1.0) · [Phase 12 PR](https://github.com/Mahmoud-elazaly/Azaly_LMS/pull/12) · [Roadmap](ROADMAP.md)
+**Reviewed 2026-11-28.** Azaly LMS `v1.2.0` was released at merge commit `0740e8083eb66505f5896e9d5efcdd95839d7e95`. The self-hosted Arabic and English LMS serves infrastructure and DevOps training with private authoring, learner progress, assessments, Guided Labs, isolated Real Labs, course import, mastery, technical interviews, and a browser Workbench. [Release](https://github.com/Mahmoud-elazaly/Azaly_LMS/releases/tag/v1.2.0) · [P0 PR](https://github.com/Mahmoud-elazaly/Azaly_LMS/pull/14) · [Roadmap](ROADMAP.md)
 
 ## Where each role starts
 
@@ -27,17 +27,21 @@ Version `1.2.0` adds a searchable course outline, a focused Studio editor and li
 
 `src/features/simulation` owns the versioned practice marker, bounded state transition, and bilingual instructional copy. `app/_components/lesson-content.tsx` shares rendering between Studio and Learn. Course publication, enrollment ownership, grading, and lab provisioning stay with their existing services. [Architecture](ARCHITECTURE.md#devops-platform-p0-vertical-slice)
 
+## Course visibility
+
+Studio shows whether a saved draft is private, withdrawn, or differs from the current published revision. The catalog shows the latest eligible revision, and the learner route continues the Student's pinned revision. If that enrollment lacks the selected language, the learner can continue in one of its published languages. Phase 02's private draft is a publication state. The migration adds scoped projections in the same academy database. [Architecture](ARCHITECTURE.md#course-publication-and-enrollment-visibility) · [Root cause and gate evidence](PLANS.md#course-publication-and-enrollment-visibility)
+
 ## Release and operating state
 
-| Check | Observed for `v1.1.0` |
+| Check | Observed for `v1.2.0` |
 | --- | --- |
-| Delivery | PR #12 merged after the required `Foundation checks / verify` job passed. The annotated release tag points to the merge commit. |
-| Cumulative gate | `bash infra/verify.sh` exited 0 with 65 unit tests, 26 Chromium tests, eleven PostgreSQL permission suites, and six historical upgrade rehearsals. |
-| Local development | Applied migration `0013`, rebuilt the approved lab sandbox, and updated the lab controller, bridge, and app. The original PostgreSQL container and `academy-dev_postgres-data` remained in use. The database has 14 applied migrations. |
-| Smoke checks | `/api/health` and `/api/ready` returned HTTP 200. `/ar` and `/en` returned HTTP 200 and showed `1.1.0` in the footer. Direct registration returned 404 and guest lab access returned 401. |
-| Live interview generation | `GEMINI_API_KEY` is unset on the reviewed development stack. Automated interview verification used the deterministic server-side Gemini stub. |
+| Delivery | PR #14 auto-merged after the required **Foundation checks** `verify` job passed. The annotated origin tag points to the merge commit and the GitHub Release is published. |
+| Cumulative gate | `bash infra/verify.sh` exited 0 with 71 unit tests, 27 Chromium tests, 11 PostgreSQL permission suites, and six historical upgrade rehearsals. |
+| Local development | Synced `main` and tags and rebuilt only the existing `academy-dev` app with the active lab override. The PostgreSQL and lab worker containers and `academy-dev_postgres-data` stayed in use. The database still has 14 applied migrations. |
+| Smoke checks | `/api/health`, `/api/ready`, `/ar`, and `/en` returned HTTP 200. Both locale footers showed `1.2.0`. Registration returned 404, guest Real Lab access returned 401, and the guest Workbench redirected to sign-in. |
+| Live interview generation | The reviewed development stack uses the deterministic Gemini stub for automated interview verification. |
 
-[Phase 12 gate and deployment evidence](PLANS.md#phase-12--multi-track-real-labs-expansion) · [GitHub check](https://github.com/Mahmoud-elazaly/Azaly_LMS/actions/runs/46091580033)
+[Release and deployment evidence](PLANS.md#v120-release-and-local-deployment) · [GitHub check](https://github.com/Mahmoud-elazaly/Azaly_LMS/actions/runs/46173128941) · [Phase 12 history](PLANS.md#phase-12--multi-track-real-labs-expansion)
 
 ## System boundaries
 

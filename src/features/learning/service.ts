@@ -1,4 +1,4 @@
-import { guidedCommand, learningCommand } from '../../db/learning';
+import { enrollmentAccess, guidedCommand, learningCommand } from '../../db/learning';
 import type { Locale } from '../../i18n/locales';
 import { AuthorizationError } from '../identity/policy';
 import { requireSession } from '../identity/session';
@@ -13,6 +13,7 @@ export class LearningError extends Error {
 }
 
 export type Enrollment = { id: string; title: string; localeAvailable: boolean; completed: number };
+export type EnrollmentAccess = { id: string; revision: number; languages: Locale[] };
 export type Grade = { id: string; quizId?: string; score: number; total: number; gradedAt: string };
 export type Quiz = { id: string; title: string; questions: LearnerQuestion[] };
 export type PlayerBlock = { id: string; type: 'heading' | 'paragraph' | 'code' | 'callout' | 'markdown'; text: string };
@@ -47,6 +48,11 @@ function execute<T>(token: string, operation: string, id: string | null, locale:
 export async function myEnrollments(locale: Locale, headers?: Headers) {
   const { token } = await requireSession(studentRoles, headers);
   return execute<Enrollment[]>(token, 'list', null, locale);
+}
+
+export async function findEnrollmentAccess(target: { slug: string } | { id: string }) {
+  const { token } = await requireSession(studentRoles);
+  return authorizeLearningResult(enrollmentAccess<EnrollmentAccess | null>(token, target));
 }
 
 export async function readPlayer(id: string, locale: Locale, headers?: Headers) {

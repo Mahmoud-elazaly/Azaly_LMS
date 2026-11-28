@@ -19,6 +19,10 @@ export function authoringCommand<T>(token: string, command: string, id: string |
   return query<T>('SELECT authoring.course_command($1, $2, $3, $4, $5) AS result', [token, command, id, payload, version]);
 }
 
+export function studioCourse<T>(token: string, id: string) {
+  return query<T>('SELECT authoring.studio_course($1, $2) AS result', [token, id]);
+}
+
 export function questionCommand<T>(token: string, input: { operation: string; id?: string; question?: object; version?: number }) {
   return query<T>('SELECT authoring.bank_command($1, $2, $3, $4, $5) AS result',
     [token, input.operation, input.id ?? null, input.question ?? null, input.version ?? null]);

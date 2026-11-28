@@ -210,7 +210,7 @@ export function CoursePlayer({ locale, data, lessonId: explicitLesson }: { local
           onGrade={(grade) => { setLast(grade); setGrades((history) => [grade, ...history]); }} />)}
         {last && <p role="status">{text.score} <bdi>{last.score}/{last.total}</bdi></p>}
       </section>}
-    </> : <><h1>{text.enrollment}</h1><p>{text.unavailable}</p></>}
+    </> : <><h1>{text.enrollment}</h1><p>{text.enrollmentLanguageUnavailable}</p></>}
     <section>
       <h2>{text.grades}</h2>
       {grades.length === 0 ? <p>{text.noGrades}</p> : <ul>
