@@ -18,6 +18,11 @@ export function learningCommand<T>(token: string, operation: string, id: string 
   return query<T>('SELECT learning.student_command($1, $2, $3, $4, $5) AS result', [token, operation, id, locale, payload ?? null]);
 }
 
+export function enrollmentAccess<T>(token: string, target: { slug: string } | { id: string }) {
+  return query<T>('SELECT learning.enrollment_access($1, $2, $3) AS result',
+    [token, 'slug' in target ? target.slug : null, 'id' in target ? target.id : null]);
+}
+
 export function guidedCommand<T>(token: string, context: { operation: string; id: string; locale: Locale }, payload?: object) {
   return query<T>('SELECT learning.guided_command($1, $2, $3, $4, $5) AS result',
     [token, context.operation, context.id, context.locale, payload ?? null]);

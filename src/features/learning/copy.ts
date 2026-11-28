@@ -11,6 +11,10 @@ const en = {
   enrollment: 'Enrolled course', previousLesson: 'Previous lesson', nextLesson: 'Next lesson',
   activities: 'Course activities', reading: 'Reading', labWorkspace: 'Guided Labs', courseLanguages: 'Available languages',
   unsupportedBlock: 'This part of the lesson is unavailable.',
+  publicationRevision: (revision: number) => `Current catalog revision ${revision}`,
+  enrollmentRevision: (revision: number) => `Your enrollment uses revision ${revision}.`,
+  enrollmentLanguageUnavailable: 'Your enrolled revision is unavailable in this language.',
+  continueCourse: 'Continue learning', continueArabic: 'Continue in Arabic', continueEnglish: 'Continue in English',
 };
 const ar: typeof en = {
   learning: 'تعلّمي', enroll: 'التسجيل في الدورة', signInToEnroll: 'سجّل الدخول للتسجيل في الدورة', empty: 'لم تسجّل في أي دورة بعد.',
@@ -23,6 +27,10 @@ const ar: typeof en = {
   enrollment: 'الدورة المسجّلة', previousLesson: 'الدرس اللي قبله', nextLesson: 'الدرس اللي بعده',
   activities: 'أنشطة الدورة', reading: 'القراءة', labWorkspace: 'المعامل الموجّهة', courseLanguages: 'اللغات المتاحة',
   unsupportedBlock: 'الجزء ده من الدرس مش متاح.',
+  publicationRevision: (revision: number) => `الإصدار الحالي في الدليل ${new Intl.NumberFormat('ar-EG').format(revision)}`,
+  enrollmentRevision: (revision: number) => `إنت مسجّل على الإصدار ${new Intl.NumberFormat('ar-EG').format(revision)}.`,
+  enrollmentLanguageUnavailable: 'الإصدار اللي إنت مسجّل فيه مش متاح باللغة دي.',
+  continueCourse: 'كمّل الدورة', continueArabic: 'كمّل بالعربي', continueEnglish: 'كمّل بالإنجليزي',
 };
 
 export function learningCopy(locale: Locale) { return locale === 'ar' ? ar : en; }

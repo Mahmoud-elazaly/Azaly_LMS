@@ -4,8 +4,10 @@ import { readPublicCatalog } from '@/db/public-catalog';
 import { direction, isLocale } from '@/i18n/locales';
 import { copy } from '@/i18n/messages';
 import { currentPrincipal } from '@/features/identity/session';
+import { findEnrollmentAccess } from '@/features/learning/service';
 import { learningCopy } from '@/features/learning/copy';
 import { AccountIcon } from '../../../_components/account-icon';
+import { EnrollmentLink } from '../../../_components/enrollment-link';
 import { EnrollButton } from '../../../_components/learning';
 
 export const dynamic = 'force-dynamic';
@@ -22,6 +24,9 @@ export default async function Course({ params }: PageProps<'/[locale]/courses/[s
   const course = courses?.[0];
   const principal = await currentPrincipal().catch(() => null);
   const labels = learningCopy(locale);
+  const access = course && principal?.role === 'STUDENT'
+    ? await findEnrollmentAccess({ slug: course.slug }).catch(() => undefined)
+    : null;
 
   return <article className="page-copy">
     <Link href={`/${locale}/courses`}>{t('back')}</Link>
@@ -32,6 +37,7 @@ export default async function Course({ params }: PageProps<'/[locale]/courses/[s
       </div>
       <h1>{course.title}</h1>
       <p>{course.summary}</p>
+      <p>{labels.publicationRevision(course.revision)}</p>
       <div className="course-landing-languages">
         <h2>{labels.courseLanguages}</h2>
         <ul className="workspace-metadata">
@@ -44,7 +50,12 @@ export default async function Course({ params }: PageProps<'/[locale]/courses/[s
         href={`/${locale}/login?next=${encodeURIComponent(`/${locale}/courses/${course.slug}`)}`}>
         {labels.signInToEnroll}
       </Link>}
-      {principal?.role === 'STUDENT' && <EnrollButton slug={course.slug} locale={locale} />}
+      {principal?.role === 'STUDENT' && (access === null ? <EnrollButton slug={course.slug} locale={locale} />
+        : access === undefined ? <p role="alert">{labels.unavailable}</p> : <>
+          <p>{labels.enrollmentRevision(access.revision)}</p>
+          {!access.languages.includes(locale) && <p>{labels.enrollmentLanguageUnavailable}</p>}
+          <EnrollmentLink access={access} locale={locale} />
+        </>)}
     </header> : <><h1>{t('courses')}</h1><p role="alert">{t('unavailable')}</p></>}
   </article>;
 }

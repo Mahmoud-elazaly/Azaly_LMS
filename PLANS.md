@@ -528,3 +528,30 @@ Synced `main` at `3f530c4` with `git pull --ff-only origin main`, created `feat/
 | P0 Chromium scenario | Studio draft privacy, focused preview, versioned marker fallback, publication, keyboard feedback, reset, and canonical IDs passed. Both locales passed at 390×844, 1280×800, and 1440×900 under Light, Dark, and both System preferences. Feedback met 4.5:1 contrast. Practice sent no requests to the modeled address and awarded no course credit. |
 
 **Needs verification** for follow-on scope includes independent Egyptian Arabic review, full environment recovery, large-course concurrency benchmarks, and the PromQL portability slice.
+
+### v1.2.0 release and local deployment
+
+| Check | Observed result |
+| --- | --- |
+| PR and required CI | Armed `gh pr merge 14 --auto --merge --delete-branch`. `gh pr checks 14 --watch --interval 20` exited 0. GitHub marked PR #14 merged at `0740e8083eb66505f5896e9d5efcdd95839d7e95`. [PR](https://github.com/Mahmoud-elazaly/Azaly_LMS/pull/14) · [CI](https://github.com/Mahmoud-elazaly/Azaly_LMS/actions/runs/46173128941) |
+| Sync and release | `git pull --ff-only origin main` and `git fetch --tags --prune` passed. Deleted the local feature branch with `git branch -d`. Verified that `v1.2.0` is annotated and points to the merge commit on origin. GitHub reports the release as published. [Release](https://github.com/Mahmoud-elazaly/Azaly_LMS/releases/tag/v1.2.0) |
+| Development rebuild | Ran `docker compose -p academy-dev --env-file .env --env-file .env.real-lab.local -f compose.yaml -f infra/compose.dev.yaml -f infra/compose.lab.yaml --profile lab-local up -d --build --wait dev` with exit 0. The release adds no migration. The PostgreSQL and lab worker container IDs matched their pre-deploy values. PostgreSQL retained `academy-dev_postgres-data` and 14 applied migrations. The dev app has no Docker socket mount. |
+| Local smoke | `/api/health` and `/api/ready` returned 200. Both locale home pages showed `1.2.0`, and both Docker Mastery course landing pages returned 200. Public sign-up returned 404, guest Real Lab returned 401, and guest Workbench returned 307 to sign-in. |
+
+## Course publication and enrollment visibility
+
+Started from `0740e8083eb66505f5896e9d5efcdd95839d7e95` on `fix/course-publication-visibility` in a separate worktree after `git pull --ff-only origin main` reported it was already up to date.
+
+Read the local catalog, draft, snapshot, translation, and enrollment metadata through PostgreSQL. Docker Mastery Phase 02 had edit version 1, three draft modules, nine quizzes and nine Guided Labs, and zero published revisions. Both public detail routes returned 404. Phase 01 had matching draft and revision 1 content, four modules, ten quizzes, 15 Guided Labs, and both locales. Its two detail routes returned 200. These courses had no local enrollments at the time of inspection. The catalog intentionally shows publication metadata and opens lesson content through an authorized Student enrollment.
+
+The application gap was in status and navigation. Studio's saved document could differ from the snapshot while the header still said Live. The catalog enrollment action could also open a pinned revision in a language available only on a newer revision. Added exact publication status for staff and locale-aware continuation for owned enrollments. Kept draft and learner content boundaries in place.
+
+Ran `python3 -B .agents/skills/ui-ux-pro-max/scripts/search.py 'online course' --domain product --rtl` and the Next.js stack search. The UI reuses existing themed controls and logical layout. `bash -n infra/verify-phase4.sh` and `git diff --check` passed.
+
+| Command or check | Observed result |
+| --- | --- |
+| `bash infra/verify.sh` | Exited 0. Lint, typecheck, builds, 72 unit tests, 28 Chromium tests, 12 PostgreSQL permission suites, and six historical upgrade rehearsals passed. The credential isolation check, practice stack, and lab-worker expiry and reconciliation passed. |
+| Course visibility Chromium scenario | Passed draft privacy, saved changes before republishing, two catalog languages after publication, a pinned learner returning to the English lesson at 100% progress, and a new enrollment seeing the revised lesson, quiz, and Guided Lab. Studio, course detail, and Learn had no horizontal overflow in either locale at 390×844, 1280×800, and 1440×900 under Light, Dark, and both System preferences. The test checked keyboard activation of the continuation link and LTR code in Learn. |
+| `tests/integration/course-visibility-permissions.sql` | Passed fixed search paths, scoped execution grants, non-login ownership, and isolation of draft reads and pinned enrollment metadata. |
+
+**Needs verification** for Phase 02 publication remains its signed-in editorial walkthrough, technical and Egyptian Arabic review, and target-VM lab execution. The visibility fix preserves its private draft.

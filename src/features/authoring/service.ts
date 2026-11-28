@@ -1,9 +1,9 @@
 import { isDeepStrictEqual } from 'node:util';
-import { authoringCommand, questionCommand } from '../../db/authoring';
+import { authoringCommand, questionCommand, studioCourse } from '../../db/authoring';
 import { importBankQuestion, type BankQuestion } from '../assessment/policy';
 import { AuthorizationError, type Role } from '../identity/policy';
 import { requireSession } from '../identity/session';
-import { authorRoles, canManageAuthorContent, canPublish, documentSchema, type BuilderCourse, type CourseDraft, type Mutation } from './policy';
+import { authorRoles, canManageAuthorContent, canPublish, documentSchema, type BuilderCourse, type CourseDraft, type Mutation, type StudioCourse } from './policy';
 
 export class AuthoringError extends Error {
   constructor(readonly status: 400 | 409) {
@@ -35,7 +35,7 @@ export async function listCourses(headers?: Headers) {
 
 export async function readDraft(id: string, headers?: Headers) {
   const { token } = await requireSession(authorRoles, headers);
-  return execute<CourseDraft>(token, 'read', id);
+  return authorizeAuthoringResult(studioCourse<StudioCourse>(token, id));
 }
 
 async function validateBankCopies(token: string, principal: { id: string; role: Role }, input: Extract<Mutation, { operation: 'save' }>) {

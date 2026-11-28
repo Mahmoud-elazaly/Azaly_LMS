@@ -8,6 +8,7 @@ export async function readPublicCatalog(locale: Locale, slug?: string) {
   const latest = db.selectDistinctOn([courseVersions.courseId], {
     id: courseVersions.id,
     courseId: courseVersions.courseId,
+    revision: courseVersions.revision,
   }).from(courseVersions)
     .where(and(isNotNull(courseVersions.publishedAt), lte(courseVersions.publishedAt, new Date())))
     .orderBy(courseVersions.courseId, desc(courseVersions.revision))
@@ -15,6 +16,7 @@ export async function readPublicCatalog(locale: Locale, slug?: string) {
 
   return db.select({
     slug: courses.slug,
+    revision: latest.revision,
     title: courseTranslations.title,
     summary: courseTranslations.summary,
     languages: sql<Locale[]>`(select array_agg(available.locale::text order by available.locale)

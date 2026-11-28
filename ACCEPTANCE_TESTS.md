@@ -103,3 +103,9 @@ Run the cumulative `bash infra/verify.sh` entry point. The Studio browser scenar
 The cumulative gate runs `tests/unit/port-publishing.test.ts` and `tests/e2e/devops-platform.spec.ts`. Unit coverage checks supported transitions, stopped and running behavior, reset, out-of-range actions, malformed snapshots, and versioned markers. Chromium covers private draft preview, publication, embedded practice, the Student Workbench, and relative LTR and RTL layout at 390×844, 1280×800, and 1440×900 under Light, Dark, and both System preferences.
 
 The browser scenario verifies practice feedback and reset, canonical Studio and learner URLs across locales, preserved course progress, and zero course writes from practice actions. [Gate results and open items](PLANS.md#devops-platform-p0-vertical-slice)
+
+## Course publication and enrollment visibility
+
+The cumulative gate runs `course-visibility-permissions.sql` through the established PostgreSQL runner. It checks definer owners, search paths, execution grants, the original snapshot boundary, instructor ownership, and the Student enrollment lookup from two learner identities.
+
+Chromium exercises a private draft, English-only publication, saved bilingual changes, and republishing. The first learner resumes the original revision and progress, including an English continuation link when opening the newer Arabic catalog entry. A fresh learner sees the new lesson, quiz, and Guided Lab in both locales. Catalog detail, Studio and Learn are checked at 390×844, 1280×800 and 1440×900 under Light, Dark and both System preferences. [Gate evidence](PLANS.md#course-publication-and-enrollment-visibility)

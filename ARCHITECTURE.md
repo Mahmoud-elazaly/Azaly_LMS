@@ -73,3 +73,9 @@ docker-port-publishing@1
 A dedicated marker for an unsupported scenario shows localized unavailable feedback. Other Markdown continues through the existing safe renderer. All persisted course content follows the current authoring and importer contracts.
 
 The browser reducer accepts bounded actions for configuring the mapping, starting and stopping the model, sending a test request, and resetting. An enrolled lesson stores version 1 practice state in `sessionStorage`, scoped by enrollment, lesson, and block IDs. Invalid or incompatible state falls back to the initial fixture. Standalone Workbench and Studio preview use in-memory practice state. Synthetic responses do not update course or lab evidence. The simulator has no API, shell, or Docker access. [Docker reference](https://docs.docker.com/engine/network/port-publishing/)
+
+## Course publication and enrollment visibility
+
+Studio preview renders the editable draft. Publishing creates an immutable revision. The catalog reads metadata from the latest eligible revision in the requested locale, and Learn reads only the revision pinned to the learner's enrollment. Draft imports and saves stay in Studio until staff publish. Republishing makes a new revision available to new enrollments.
+
+Studio's scoped draft read compares its saved document with the latest published snapshot and reports the revision and comparison result. Course details display the public revision and use a separate Student-only enrollment lookup to offer enrollment or continuation. Learn uses the same lookup by enrollment ID. If the requested language is missing from that revision, the continuation link selects one of its available languages and preserves the enrollment and selected lesson. [Visibility verification](PLANS.md#course-publication-and-enrollment-visibility)

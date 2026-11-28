@@ -92,3 +92,7 @@ Course landing aggregates the languages attached to the same eligible publicatio
 ## Browser practice boundary
 
 The Docker port-publishing model uses fixed data, validated actions, and synthetic output. The browser stores only versioned activity state for an enrolled lesson, under the enrollment, lesson, and block IDs. Studio preview and Workbench use in-memory state. Approved Markdown markers choose only the built-in simulation. Lesson access, learner credit, Real Lab provisioning, and PostgreSQL policy retain their existing enforcement paths.
+
+## Course visibility reads
+
+The Studio and enrollment projections use their existing non-login definers, fixed `pg_catalog` search paths, and explicit runtime grants. Both revoke `PUBLIC` execute. The Studio projection delegates authorization and ownership to the existing draft command. The learner projection derives the Student from the live session and returns only owned enrollment metadata. Language recovery uses that enrollment's published locales. The public catalog continues to use only its metadata grants.
