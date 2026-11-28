@@ -555,3 +555,32 @@ Ran `python3 -B .agents/skills/ui-ux-pro-max/scripts/search.py 'online course' -
 | `tests/integration/course-visibility-permissions.sql` | Passed fixed search paths, scoped execution grants, non-login ownership, and isolation of draft reads and pinned enrollment metadata. |
 
 **Needs verification** for Phase 02 publication remains its signed-in editorial walkthrough, technical and Egyptian Arabic review, and target-VM lab execution. The visibility fix preserves its private draft.
+
+### v1.2.1 release and local deployment
+
+| Check | Observed result |
+| --- | --- |
+| PR and required CI | `gh pr merge 15 --auto --merge --delete-branch` armed auto-merge. `gh pr checks 15 --watch --interval 20` exited 0 and GitHub reported the PR merged at `eeead52fb6ecccf94eb73c83cb97c2b92f9b6440`. [PR](https://github.com/Mahmoud-elazaly/Azaly_LMS/pull/15) · [CI](https://github.com/Mahmoud-elazaly/Azaly_LMS/actions/runs/46192493140) |
+| Sync and release | `git pull --ff-only origin main`, `git fetch --tags --prune`, and local feature branch deletion passed. The annotated `v1.2.1` tag on origin resolves to the merge commit. GitHub reports a published release. [Release](https://github.com/Mahmoud-elazaly/Azaly_LMS/releases/tag/v1.2.1) |
+| Development migration and rebuild | Ran `docker compose -p academy-dev --env-file .env --env-file .env.real-lab.local -f compose.yaml -f infra/compose.dev.yaml -f infra/compose.lab.yaml --profile lab-local run --rm --build migrate` and the corresponding `up -d --build --wait dev`. Both exited 0. PostgreSQL kept the same container and `academy-dev_postgres-data`. The before and after fingerprint matched for courses, drafts, versions, translations, snapshots, authoring events, and enrollment pins. PostgreSQL reports 15 applied migrations. |
+| Local smoke | `/api/health` and `/api/ready` returned 200. Both locale home pages and catalogs returned 200 and both footers showed `1.2.1`. Phase 01 was listed and returned 200 in both locales. Phase 02 was absent from the catalog and both detail paths returned 404. Registration returned 404 and guest authoring returned 401. |
+
+## Published syllabus and Docker Mastery
+
+Started from `eeead52fb6ecccf94eb73c83cb97c2b92f9b6440` on `feat/docker-mastery-course-syllabus` after `git pull --ff-only origin main` reported main was current. The local preflight found both legacy phase slugs published at revision 1 and neither had an enrollment. The existing detail query delivered only public catalog metadata and displayed language names as text. The enrollment API already supported the direct player flow.
+
+Added a public titles-only syllabus with an independent non-login definer and same-revision language links. Existing Student enrollment and resume actions use their current authorization path. Increased bounded draft capacity and added native Guided Lab and approved simulation import fields so the full authored course fits one manifest. The actual course archive contains staff assessment material and is stored locally. CI tests a synthetic archive with equivalent counts.
+
+| Command or check | Observed result |
+| --- | --- |
+| `python3 -B .agents/skills/ui-ux-pro-max/scripts/search.py 'online course' --domain product --rtl` and Next.js stack search | Reused existing course page styles, focus states, theme tokens, and native disclosures. |
+| `node scripts/import-course.ts --dry-run` against the canonical authoring ZIP in a network-disabled container | Exited 0 with `{"status":"validated","slug":"docker-mastery","modules":7,"lessons":19,"quizzes":19,"guidedLabs":24,"warnings":[]}`. |
+| Offline Chromium Mermaid render | Rendered all 38 localized diagrams in Neutral and Dark for 76 renders. Each had a title and description and produced a standalone SVG. |
+| Final `bash infra/verify.sh` | Exited 0. Lint, typecheck, builds, 73 unit tests, 29 Chromium tests, 13 PostgreSQL permission suites and six historical upgrade rehearsals passed. The full-size synthetic course passed import, replay, private-draft exclusion, publication, keyboard disclosure, 24 locale, theme and viewport combinations, and entry to the same pinned lesson in both languages with LTR code. The browser credential audit, Prometheus/Grafana practice stack and lab-worker expiry and reconciliation also passed. |
+| Contrast and package parity | The existing default color token pairs used for titles, muted counts, the primary button and focus measured at least 5.85:1 in Light and Dark. The copied snippets, answer files, English questions, lab commands and lab/checkpoint IDs matched both sources. The learner ZIPs contain only lessons, figures and a README. |
+
+The first cumulative gate exited 1 because the new Playwright fixture expected a token in the sign-in response. Switched that fixture to the same isolated PostgreSQL session lookup as the established importer browser test. The sign-in response remains private.
+
+The second run passed the new Docker Mastery scenario. The combined invocation exhausted Better Auth's eight-sign-in limit and stopped the existing learner test at its ninth sign-in. Moved the new scenario to its own Playwright server invocation while retaining both suites and the application rate limit.
+
+**Needs verification** for general learner release includes independent Egyptian Arabic and subject-matter review and target-VM lab execution. No terminal results or benchmarks were generated for the authored labs.

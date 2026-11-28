@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { maxCourseGuidedLabs } from '@/features/authoring/policy';
 import { builderCopy } from '@/features/authoring/copy';
 import { guidedCopy } from '@/features/guided/copy';
 import type { GuidedTemplate } from '@/features/guided/policy';
@@ -68,7 +69,7 @@ export function GuidedLabFields({ labs, locale, language, onChange }: {
         onChange={(value) => onChange(replace(labs, index, value))} />
       <OrderedControls items={labs} index={index} onChange={onChange} text={orderText} />
     </div>)}
-    <button className="identity-button" type="button" disabled={labs.length >= 20} onClick={() => onChange([...labs, {
+    <button className="identity-button" type="button" disabled={labs.length >= maxCourseGuidedLabs} onClick={() => onChange([...labs, {
       id: crypto.randomUUID(), labMode: 'GUIDED', titles: {}, instructions: {}, commands: '', starter: '',
       checkpoints: [], evidencePrompt: {},
     }])}>{text.addLab}</button>

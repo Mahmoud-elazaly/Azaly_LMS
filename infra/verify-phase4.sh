@@ -71,6 +71,8 @@ cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
     < tests/integration/learning-permissions.sql
   dc exec -T postgres psql -X -v ON_ERROR_STOP=1 -U academy -d academy \
     < tests/integration/course-visibility-permissions.sql
+  dc exec -T postgres psql -X -v ON_ERROR_STOP=1 -U academy -d academy \
+    < tests/integration/course-syllabus-permissions.sql
   printf '{"password":"%s"}\n' "$learner_db_password" |
     dc run --rm -T migrate node scripts/identity-admin.mjs provision-learner
   printf '{"password":"%s"}\n' "$author_db_password" |
@@ -159,6 +161,8 @@ JS
     pnpm exec playwright test tests/e2e/identity.spec.ts tests/e2e/public.spec.ts
     pnpm exec playwright test tests/e2e/course-builder.spec.ts
     pnpm exec playwright test tests/e2e/learning.spec.ts tests/e2e/course-visibility.spec.ts
+    # Use a fresh browser server so the suite fits the real eight-sign-in budget.
+    pnpm exec playwright test tests/e2e/docker-mastery.spec.ts
     if [ "${PHASE5_TEST:-}" = 1 ]; then pnpm exec playwright test tests/e2e/phase5.spec.ts; fi
     if [ "${PHASE6_TEST:-}" = 1 ]; then pnpm exec playwright test tests/e2e/phase6.spec.ts; fi
     if [ "${PHASE7_TEST:-}" = 1 ]; then pnpm exec playwright test tests/e2e/phase7.spec.ts; fi

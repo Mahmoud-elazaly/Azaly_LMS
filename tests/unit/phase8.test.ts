@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { bankContent, importBankQuestion } from '../../src/features/assessment/policy';
 import { prepareCourseImport } from '../../src/features/importer/course';
+import { portPublishingBlock } from '../../src/features/simulation/lesson-block';
 import { learnerInput } from '../../src/features/learning/policy';
 import { archiveEntries, courseZip } from '../fixtures/phase8-archive';
 
@@ -85,4 +86,30 @@ describe('offline course import validation', () => {
     expect(result.document.quizzes).toBeUndefined();
     expect(result.warnings).toContainEqual({ code: 'unmatched_quiz_pair', path: 'quizzes/practice.answers.json' });
   });
+  it('imports native Guided Labs with their IDs and attaches only the approved simulation', async () => {
+    const entries = archiveEntries();
+    const labsPath = 'activities/guided.json';
+    const lab = {
+      id: randomUUID(), titles: { en: 'Read output', ar: 'اقرا النتيجة' },
+      instructions: { en: 'Run the example.', ar: 'شغّل المثال.' }, commands: 'echo practice',
+      starter: '', evidencePrompt: {}, checkpoints: [{ id: randomUUID(), labels: { en: 'Read', ar: 'اقرا' } }],
+    };
+    entries.push([labsPath, JSON.stringify([lab])]);
+    const manifest = JSON.parse(String(entries[0][1]));
+    manifest.guidedLabs = [labsPath];
+    manifest.modules[0].lessons[0].simulation = 'docker-port-publishing@1';
+    entries[0] = ['course.json', JSON.stringify(manifest)];
+    const { document, warnings } = await prepareCourseImport(await archive('guided.zip', entries));
+    expect(document.guidedLabs).toEqual([{ ...lab, labMode: 'GUIDED' }]);
+    expect(document.modules[0].lessons[0].blocks[1].translations).toEqual({
+      ar: portPublishingBlock, en: portPublishingBlock,
+    });
+    expect(warnings).not.toContainEqual({ code: 'unmapped_file', path: labsPath });
+
+    manifest.modules[0].lessons[0].simulation = 'custom-executable';
+    entries[0] = ['course.json', JSON.stringify(manifest)];
+    await expect(prepareCourseImport(await archive('unsupported.zip', entries)))
+      .rejects.toMatchObject({ code: 'invalid_file', path: 'course.json' });
+  });
+
 });

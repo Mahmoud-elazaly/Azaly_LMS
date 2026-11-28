@@ -306,6 +306,10 @@ Question translations each contain a `prompt` and can include a private `explana
 
 The importer reports ignore-filter matches, binary artifacts, unmapped files, and missing or unmatched quiz pairs as warnings. An unmatched pair is skipped. Resolve any structural errors reported by dry run before applying.
 
+An archive can include a `guidedLabs` array of relative JSON file paths in `course.json`. Each file holds an array of the existing native Guided Lab templates with stable UUIDs, bilingual titles and instructions, code strings, and localized checkpoint labels and evidence prompts. A lesson can declare `"simulation": "docker-port-publishing@1"` to add the built-in practice widget. Keep assessment keys and instructor references in staff storage.
+
+Use the same course slug, module keys, lesson keys, quiz keys, and Guided Lab IDs when appending a batch. The importer can update a draft that still matches its last import. Publish the validated draft to make the new revision available to new learners. Existing enrollments stay pinned.
+
 To apply, configure `AUTHORING_DATABASE_URL` for the existing authoring login and pass the raw token of a live staff session in a private `COURSE_IMPORT_SESSION_TOKEN` environment variable. For the Docker development setup, pass the variable by name and mount the input read-only.
 
 ```bash

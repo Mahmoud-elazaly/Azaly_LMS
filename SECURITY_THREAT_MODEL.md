@@ -96,3 +96,9 @@ The Docker port-publishing model uses fixed data, validated actions, and synthet
 ## Course visibility reads
 
 The Studio and enrollment projections use their existing non-login definers, fixed `pg_catalog` search paths, and explicit runtime grants. Both revoke `PUBLIC` execute. The Studio projection delegates authorization and ownership to the existing draft command. The learner projection derives the Student from the live session and returns only owned enrollment metadata. Language recovery uses that enrollment's published locales. The public catalog continues to use only its metadata grants.
+
+## Public syllabus boundary
+
+The catalog role can execute only the title projection. It receives no table or column privileges on the authoring schemas. The projection's fixed search path, dedicated non-login owner and explicit execute grant constrain access to eligible public revision and locale combinations. Draft changes, learner state, lesson blocks, lab commands and evidence, quiz questions and keys stay outside the projection.
+
+The importer keeps its total input, ZIP entry and expansion bounds and validates native Guided Labs with the existing schema and database triggers. The sole accepted simulation marker invokes the existing bounded browser activity. Publishing and archiving continue through the staff authorization and version checks.

@@ -1,7 +1,9 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
-import { canPublish, documentSchema, slug, type CourseDocument } from '../authoring/policy.ts';
+import { canPublish, documentSchema, maxCourseGuidedLabs, maxCourseQuizzes, slug, type CourseDocument } from '../authoring/policy.ts';
 import { draftQuestion } from '../assessment/policy.ts';
+import { guidedTemplate } from '../guided/policy.ts';
+import { portPublishingBlock, portPublishingScenario } from '../simulation/lesson-block.ts';
 import { ImportError, readImportSources, safePath, type ImportWarning } from './sources.ts';
 
 const locales = ['ar', 'en'] as const;
@@ -14,9 +16,11 @@ const manifest = z.strictObject({
   modules: z.array(z.strictObject({
     key: slug, titles: localized(title), lessons: z.array(z.strictObject({
       key: slug, titles: localized(title), markdown: localized(markdownPath),
+      simulation: z.literal(portPublishingScenario).optional(),
     })).min(1).max(40),
   })).min(1).max(40),
-  quizzes: z.array(slug).max(10).default([]),
+  quizzes: z.array(slug).max(maxCourseQuizzes).default([]),
+  guidedLabs: z.array(z.string().refine((path) => path.endsWith('.json') && safePath(path))).max(40).default([]),
 });
 const quizSchema = z.strictObject({
   titles: localized(title),
@@ -93,18 +97,27 @@ function archiveCourse(files: Map<string, string>, warnings: ImportWarning[]) {
         files.delete(path);
         translations[locale] = body.trim();
       }
-      return { id: stableId(slug, 'lesson', key, lesson.key), titles: lesson.titles,
-        blocks: [{ id: stableId(slug, 'markdown', key, lesson.key), type: 'markdown', translations }] };
+      const blocks = [{ id: stableId(slug, 'markdown', key, lesson.key), type: 'markdown', translations }];
+      if (lesson.simulation) blocks.push({
+        id: stableId(slug, 'simulation', key, lesson.key, lesson.simulation), type: 'markdown',
+        translations: Object.fromEntries(Object.keys(translations).map((locale) => [locale, portPublishingBlock])),
+      });
+      return { id: stableId(slug, 'lesson', key, lesson.key), titles: lesson.titles, blocks };
     }),
   }));
   if (new Set(course.quizzes).size !== course.quizzes.length) throw new ImportError('duplicate_quiz', 'course.json');
   const quizzes = course.quizzes.map((key) => parseQuiz(files, key, slug, warnings)).filter((quiz) => quiz !== null);
+  const guidedLabs = course.guidedLabs.flatMap((path) => {
+    const labs = parseJson(z.array(guidedTemplate).max(maxCourseGuidedLabs), files.get(path), path);
+    files.delete(path);
+    return labs;
+  });
   for (const path of files.keys()) {
     const pair = /^(quizzes\/[a-z0-9-]+)\.(quiz|answers)\.json$/.exec(path);
     const other = pair ? `${pair[1]}.${pair[2] === 'quiz' ? 'answers' : 'quiz'}.json` : null;
     warnings.push({ code: other && !files.has(other) ? 'unmatched_quiz_pair' : 'unmapped_file', path });
   }
-  return { slug, position, translations, modules, ...(quizzes.length ? { quizzes } : {}) };
+  return { slug, position, translations, modules, ...(quizzes.length ? { quizzes } : {}), ...(guidedLabs.length ? { guidedLabs } : {}) };
 }
 
 function standaloneCourse(markdown: string, options: { slug?: string; locale?: typeof locales[number] }) {

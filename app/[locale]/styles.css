@@ -395,7 +395,22 @@ button.identity-button { overflow: hidden; text-overflow: ellipsis; }
 .course-landing-identity .course-slug { overflow-wrap: anywhere; }
 .course-landing-languages { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; }
 .course-landing-languages h2 { margin: 0; font-size: 1rem; }
-.course-landing-action { inline-size: fit-content; }
+.course-landing-action { inline-size: fit-content; max-inline-size: 100%; white-space: normal; }
+.course-landing-languages a { min-block-size: 2rem; }
+.course-landing-languages a[aria-current="page"] { border-color: var(--accent); color: var(--text); }
+.course-syllabus h2, .course-syllabus-counts, .course-syllabus-counts dd { margin: 0; }
+.course-syllabus-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: .75rem; }
+.course-syllabus-counts > div {
+  display: grid; gap: .2rem; padding: .75rem; border-inline-start: 2px solid var(--accent);
+  background: var(--surface-raised); overflow-wrap: anywhere;
+}
+.course-syllabus-counts dd { font-size: 1.25rem; font-weight: 700; grid-row: 1; }
+.course-syllabus-modules { display: grid; gap: .5rem; }
+.syllabus-disclosure { min-inline-size: 0; border: 1px solid var(--line); border-radius: .75rem; overflow-wrap: anywhere; }
+.syllabus-disclosure summary { padding: .875rem 1rem; cursor: pointer; font-weight: 600; }
+.syllabus-disclosure summary span { color: var(--muted); font-size: .875rem; font-weight: 400; margin-inline-start: .5rem; }
+.syllabus-disclosure ol { margin-block: 0 1rem; padding-inline: 2.5rem 1rem; }
+.syllabus-disclosure li + li { margin-block-start: .4rem; }
 
 .curriculum-outline { display: grid; gap: .5rem; min-inline-size: 0; }
 .curriculum-outline label, .curriculum-outline input { inline-size: 100%; }

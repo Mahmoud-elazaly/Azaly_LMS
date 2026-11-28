@@ -1,6 +1,6 @@
 # Azaly LMS application handover
 
-**Reviewed 2026-11-28.** Azaly LMS `v1.2.0` was released at merge commit `0740e8083eb66505f5896e9d5efcdd95839d7e95`. The self-hosted Arabic and English LMS serves infrastructure and DevOps training with private authoring, learner progress, assessments, Guided Labs, isolated Real Labs, course import, mastery, technical interviews, and a browser Workbench. [Release](https://github.com/Mahmoud-elazaly/Azaly_LMS/releases/tag/v1.2.0) · [P0 PR](https://github.com/Mahmoud-elazaly/Azaly_LMS/pull/14) · [Roadmap](ROADMAP.md)
+**Reviewed 2026-11-28.** Azaly LMS `v1.2.1` was released at merge commit `eeead52fb6ecccf94eb73c83cb97c2b92f9b6440`. The self-hosted Arabic and English LMS serves infrastructure and DevOps training with private authoring, learner progress, assessments, Guided Labs, isolated Real Labs, course import, mastery, technical interviews, and a browser Workbench. [Release](https://github.com/Mahmoud-elazaly/Azaly_LMS/releases/tag/v1.2.1) · [Visibility PR](https://github.com/Mahmoud-elazaly/Azaly_LMS/pull/15) · [Roadmap](ROADMAP.md)
 
 ## Where each role starts
 
@@ -31,17 +31,20 @@ Version `1.2.0` adds a searchable course outline, a focused Studio editor and li
 
 Studio shows whether a saved draft is private, withdrawn, or differs from the current published revision. The catalog shows the latest eligible revision, and the learner route continues the Student's pinned revision. If that enrollment lacks the selected language, the learner can continue in one of its published languages. Phase 02's private draft is a publication state. The migration adds scoped projections in the same academy database. [Architecture](ARCHITECTURE.md#course-publication-and-enrollment-visibility) · [Root cause and gate evidence](PLANS.md#course-publication-and-enrollment-visibility)
 
+## Published syllabus and Docker Mastery
+
+Course detail at `/[locale]/courses/[slug]` shows a public outline built from the same visible snapshot as its title and language links. The Learning Player remains enrollment-scoped. Migration `0015` adds the catalog projection and allows the existing authoring workflow to import larger courses with native Guided Labs. Keep local Docker Mastery content on the canonical `docker-mastery` slug and preserve existing IDs when adding a batch. [Architecture](ARCHITECTURE.md#published-syllabus-and-course-consolidation) · [Gate evidence](PLANS.md#published-syllabus-and-docker-mastery)
+
 ## Release and operating state
 
-| Check | Observed for `v1.2.0` |
+| Check | Observed for `v1.2.1` |
 | --- | --- |
-| Delivery | PR #14 auto-merged after the required **Foundation checks** `verify` job passed. The annotated origin tag points to the merge commit and the GitHub Release is published. |
-| Cumulative gate | `bash infra/verify.sh` exited 0 with 71 unit tests, 27 Chromium tests, 11 PostgreSQL permission suites, and six historical upgrade rehearsals. |
-| Local development | Synced `main` and tags and rebuilt only the existing `academy-dev` app with the active lab override. The PostgreSQL and lab worker containers and `academy-dev_postgres-data` stayed in use. The database still has 14 applied migrations. |
-| Smoke checks | `/api/health`, `/api/ready`, `/ar`, and `/en` returned HTTP 200. Both locale footers showed `1.2.0`. Registration returned 404, guest Real Lab access returned 401, and the guest Workbench redirected to sign-in. |
-| Live interview generation | The reviewed development stack uses the deterministic Gemini stub for automated interview verification. |
+| Delivery | PR #15 auto-merged after the required **Foundation checks** `verify` job passed. The annotated origin tag points to the merge commit and the GitHub Release is published. |
+| Cumulative gate | `bash infra/verify.sh` exited 0 with 72 unit tests, 28 Chromium tests, 12 PostgreSQL permission suites, and six historical upgrade rehearsals. |
+| Local development | Applied additive migration `0014` and rebuilt `academy-dev` with the existing lab overlay. PostgreSQL retained its container and the `academy-dev_postgres-data` volume. The database now has 15 applied migrations. The course data fingerprint matched before and after. |
+| Smoke checks | Health and readiness returned HTTP 200. Both locale footers showed `1.2.1`. Phase 01 was present in both catalogs, Phase 02 stayed private, public registration returned 404, and guest authoring returned 401. |
 
-[Release and deployment evidence](PLANS.md#v120-release-and-local-deployment) · [GitHub check](https://github.com/Mahmoud-elazaly/Azaly_LMS/actions/runs/46173128941) · [Phase 12 history](PLANS.md#phase-12--multi-track-real-labs-expansion)
+[Release and deployment evidence](PLANS.md#v121-release-and-local-deployment) · [GitHub check](https://github.com/Mahmoud-elazaly/Azaly_LMS/actions/runs/46192493140) · [P0 operating history](PLANS.md#v120-release-and-local-deployment)
 
 ## System boundaries
 
