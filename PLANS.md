@@ -495,3 +495,20 @@ The UI keeps the existing layout, focus controls, and theme tokens. The template
 | Release tree recheck | `bash infra/verify.sh` exited 0 again in `academy-phase9-1108083062c8`. Compared the verified feature tree to the release tag and confirmed they matched. Log at `test-results/phase12-release-recheck.log`. |
 | Published `v1.1.0` | Armed `gh pr merge --auto --merge --delete-branch`. The required `verify` check passed and PR #12 merged at `41ed76e9423f17175e514459a876c7f3945977d5`. Ran `git pull --ff-only origin main` and `git fetch --tags --prune` and confirmed the annotated origin tag and published release. [PR](https://github.com/Mahmoud-elazaly/Azaly_LMS/pull/12) · [CI](https://github.com/Mahmoud-elazaly/Azaly_LMS/actions/runs/46091580033) · [Release](https://github.com/Mahmoud-elazaly/Azaly_LMS/releases/tag/v1.1.0) |
 | Development deployment | Validated a `pg_dump -Fc` archive with `pg_restore --list`. Ran the existing Compose migration service, built the `lab-sandbox` target, approved its local image ID, and rebuilt the controller and bridge before rebuilding `dev`. Verified the original PostgreSQL container and volume, 14 migrations, all three lab concept mappings, both HTTP 200 probes, both `1.1.0` footers, registration 404, and unauthenticated lab access 401. A connection reset during startup interrupted the first smoke probe. The retry confirmed the migrated stack was ready. Logs at `test-results/phase12-deploy.log` and `test-results/phase12-deploy-retry.log`. |
+
+## DevOps platform foundation
+
+Work started from `3f530c4` on `feat/devops-platform-foundation` in a separate worktree. The discovery map tracks the supplied architecture v1.1 and the HTML prototype alongside the current application contracts. [Scope and acceptance coverage](DEVOPS_PLATFORM_IMPLEMENTATION.md)
+
+| Command or check | Observed result |
+| --- | --- |
+| `git pull --ff-only origin main` | The baseline was already up to date. |
+| `python3 -B .agents/skills/ui-ux-pro-max/scripts/search.py 'online course' --domain product --rtl` and Next.js stack search | Reviewed recommendations for navigation, responsive layout, semantics, and interactive controls. |
+| First `bash infra/verify.sh` | Exited 1 at ESLint. The Phase 6 browser helper used the reserved Next.js name `module`. Renamed the variable to `moduleToggle` and reran the gate. |
+| Second `bash infra/verify.sh` | Exited 0. Lint, typecheck, production builds, 65 unit tests, 26 Chromium tests, eleven SQL permission suites, and 6 historical upgrades passed. The browser checks covered Arabic and English focused Studio and learner flows, Light and Dark layouts at 320 and 1280 pixels, and keyboard navigation. Browser credential isolation, the Prometheus/Grafana practice stack, and lab worker isolation, expiry, and reconciliation also passed. |
+| Isolated PostgreSQL restore rehearsal | Ran `pg_dump -U academy -d academy -Fc`, created a fresh database from `template0` in the disposable test project, and ran `pg_restore -U academy --exit-on-error -d <restore-database>`. Fingerprints matched for course revisions, translations, snapshots, and enrollments. Verified catalog-reader and learner-runtime access boundaries on the restored data. Removed the disposable restore database. |
+| Running `academy-dev` baseline | `/api/health`, `/api/ready`, `/ar`, and `/en` returned HTTP 200. Both locales displayed `1.1.0`. `academy-dev_postgres-data` was present. |
+| Chromium course landing check in System theme | Loaded the published course in Arabic and English using both system color preferences at 390×844, 1280×800, and 1440×900. All 12 views returned HTTP 200, had the correct page direction and color scheme, and showed both languages with no page overflow. |
+| `git diff --check` | Passed. |
+
+The rehearsal covered synthetic data and existing test cluster roles. Full environment recovery, including role recreation, remains open. The foundation uses the existing migrations. Approval of the migration and risk plan and verification of the full Prometheus/Grafana slice remain open.

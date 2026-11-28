@@ -4,12 +4,14 @@ import { useRouter } from 'next/navigation';
 import { useRef, useState, type FormEvent } from 'react';
 import { assessmentCopy } from '@/features/assessment/copy';
 import type { LearnerAnswer, LearnerQuestion } from '@/features/assessment/policy';
+import { selectedCoursePath } from '@/features/identity/return-path';
 import { learningCopy } from '@/features/learning/copy';
 import { progressPercent, type LearnerInput } from '@/features/learning/policy';
-import type { Grade, PlayerBlock, PlayerData, Quiz } from '@/features/learning/service';
+import type { Grade, PlayerData, Quiz } from '@/features/learning/service';
 import type { Locale } from '@/i18n/locales';
 import { GuidedLabs } from './guided-labs';
-import { LessonMarkdown } from './lesson-markdown';
+import { CourseOutline } from './course-outline';
+import { LessonContent } from './lesson-content';
 import { SnippetLines } from './snippet-lines';
 
 async function send(input: LearnerInput): Promise<Response> {
@@ -43,16 +45,6 @@ export function EnrollButton({ slug, locale }: { slug: string; locale: Locale })
     <button type="button" className="identity-button" onClick={() => void enroll()} disabled={pending}>{pending ? text.pending : text.enroll}</button>
     {failed && <p role="alert">{text.unavailable}</p>}
   </div>;
-}
-
-function ContentBlock({ block, codeLabel, locale }: { block: PlayerBlock; codeLabel: string; locale: Locale }) {
-  if (block.type === 'code') {
-    return <pre dir="ltr" translate="no" tabIndex={0} role="group" aria-label={codeLabel}><code>{block.text}</code></pre>;
-  }
-  if (block.type === 'heading') return <h3>{block.text}</h3>;
-  if (block.type === 'callout') return <aside className="notice">{block.text}</aside>;
-  if (block.type === 'markdown') return <LessonMarkdown source={block.text} locale={locale} codeLabel={codeLabel} />;
-  return <p>{block.text}</p>;
 }
 
 function readAnswer(form: FormData, question: LearnerQuestion): LearnerAnswer {
@@ -122,16 +114,20 @@ function QuizForm({ quiz, enrollment, locale, onGrade }: {
   </form>;
 }
 
-export function CoursePlayer({ locale, data, lessonId }: { locale: Locale; data: PlayerData; lessonId?: string }) {
+export function CoursePlayer({ locale, data, lessonId: explicitLesson }: { locale: Locale; data: PlayerData; lessonId?: string }) {
   const text = learningCopy(locale);
   const lessons = data.content?.modules.flatMap((courseModule) => courseModule.lessons) ?? [];
-  const [active, setActive] = useState(lessons.find((item) => item.id === lessonId)?.id ?? data.resumeLessonId ?? lessons[0]?.id);
+  const [active, setActive] = useState(lessons.find((item) => item.id === explicitLesson)?.id ?? data.resumeLessonId ?? lessons[0]?.id);
   const [progress, setProgress] = useState(data.progress);
   const [grades, setGrades] = useState(data.grades);
   const [last, setLast] = useState<Grade>();
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
-  const lesson = lessons.find((candidate) => candidate.id === active);
+  const lessonIndex = lessons.findIndex((item) => item.id === active);
+  const lesson = lessons[lessonIndex];
+  const previous = lessons[lessonIndex - 1];
+  const next = lessons[lessonIndex + 1];
+  const article = useRef<HTMLElement>(null);
   const current = progress.find((entry) => entry.lessonId === active);
   const completed = progress.filter((item) => item.completed).length;
   const bookmarked = lessons.filter((item) => progress.some((entry) => entry.lessonId === item.id && entry.bookmarked));
@@ -142,7 +138,11 @@ export function CoursePlayer({ locale, data, lessonId }: { locale: Locale; data:
     try {
       const context = { id: data.id, locale, lessonId };
       await send(operation === 'bookmark' ? { ...context, operation, bookmarked: nextBookmark } : { ...context, operation });
-      if (operation !== 'bookmark') setActive(lessonId);
+      if (operation === 'resume') {
+        setActive(lessonId);
+        if (explicitLesson) window.history.replaceState(null, '', selectedCoursePath(locale, 'learning', data.id, lessonId));
+        article.current?.focus();
+      }
       if (operation !== 'resume') setProgress((entries) => {
         const prior = entries.find((item) => item.lessonId === lessonId);
         return [...entries.filter((item) => item.lessonId !== lessonId), {
@@ -163,24 +163,27 @@ export function CoursePlayer({ locale, data, lessonId }: { locale: Locale; data:
       <h1>{data.content.title}</h1>
       <label>{text.progress}<progress max={100} value={progressPercent(completed, lessons.length)} /></label>
       <p>{text.completed} <bdi>{completed}/{lessons.length}</bdi></p>
+      {(data.guidedLabs.length > 0 || data.quizzes.length > 0) && <nav className="builder-controls course-activity-links"
+        aria-label={text.activities}>
+        {lesson && <a className="identity-button" href="#current-lesson">{text.reading}</a>}
+        {data.guidedLabs.length > 0 && <a className="identity-button" href="#course-guided-labs">{text.labWorkspace}</a>}
+        {data.quizzes.length > 0 && <a className="identity-button" href="#course-checks">{text.quizzes}</a>}
+      </nav>}
       <div className="course-lesson-layout">
-        <nav className="builder-fields" aria-label={text.outline}>
-          {lesson && <a href="#current-lesson">{text.jumpToLesson}</a>}
-          {data.content.modules.map((courseModule) => <section key={courseModule.id}>
-            <h2>{courseModule.title}</h2>
-            <div className="builder-controls">{courseModule.lessons.map((item) => <button type="button" key={item.id}
-              className="identity-button" aria-pressed={item.id === active} disabled={pending}
-              onClick={() => void update('resume', item.id)}>{item.title}</button>)}</div>
-          </section>)}
-          {bookmarked.length > 0 && <section>
+        <div className="builder-fields">
+          <CourseOutline locale={locale} modules={data.content.modules} activeLesson={active} disabled={pending}
+            onLesson={(_, id) => void update('resume', id)}>
+            {lesson && <a href="#current-lesson">{text.jumpToLesson}</a>}
+          </CourseOutline>
+          {bookmarked.length > 0 && <section className="builder-fields">
             <h2>{text.bookmarks}</h2>
             <div className="builder-controls">{bookmarked.map((item) => <button type="button" key={item.id}
               className="identity-button" disabled={pending} onClick={() => void update('resume', item.id)}>{item.title}</button>)}</div>
           </section>}
-        </nav>
-        {lesson && <article id="current-lesson" tabIndex={-1} className="notice builder-fields">
+        </div>
+        {lesson && <article id="current-lesson" ref={article} tabIndex={-1} className="notice builder-fields">
           <h2>{lesson.title}</h2>
-          {lesson.blocks.map((block) => <ContentBlock key={block.id} block={block} locale={locale} codeLabel={text.codeExample} />)}
+          <LessonContent blocks={lesson.blocks} locale={locale} />
           <div className="builder-controls">
             <button type="button" className="identity-button" disabled={pending || current?.completed}
               onClick={() => void update('complete', lesson.id)}>{current?.completed ? text.done : text.complete}</button>
@@ -189,11 +192,19 @@ export function CoursePlayer({ locale, data, lessonId }: { locale: Locale; data:
               {current?.bookmarked ? text.removeBookmark : text.addBookmark}
             </button>
           </div>
+          {(previous || next) && <div className="builder-controls lesson-navigation">
+            {previous && <button type="button" className="identity-button" disabled={pending}
+              onClick={() => void update('resume', previous.id)}>{text.previousLesson}</button>}
+            {next && <button type="button" className="identity-button" disabled={pending}
+              onClick={() => void update('resume', next.id)}>{text.nextLesson}</button>}
+          </div>}
         </article>}
       </div>
       {failed && <p role="alert">{text.error}</p>}
-      <GuidedLabs labs={data.guidedLabs} locale={locale} enrollmentId={data.id} />
-      {data.quizzes.length > 0 && <section className="builder-fields">
+      {data.guidedLabs.length > 0 && <div id="course-guided-labs" tabIndex={-1}>
+        <GuidedLabs labs={data.guidedLabs} locale={locale} enrollmentId={data.id} />
+      </div>}
+      {data.quizzes.length > 0 && <section className="builder-fields" id="course-checks" tabIndex={-1}>
         <h2>{text.quizzes}</h2>
         {data.quizzes.map((quiz) => <QuizForm key={quiz.id} quiz={quiz} enrollment={data.id} locale={locale}
           onGrade={(grade) => { setLast(grade); setGrades((history) => [grade, ...history]); }} />)}

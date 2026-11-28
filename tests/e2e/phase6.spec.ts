@@ -240,7 +240,12 @@ test('publishes and completes the curated path in Arabic and English', async ({ 
     const selectLesson = async (locale: Locale, index: number) => {
       const title = lessons[index].titles[locale];
       const outline = page.getByRole('navigation', { name: learningCopy(locale).outline });
-      await outline.getByRole('button', { name: title, exact: true }).click();
+      const courseModule = courseDocument.modules.find((entry) => entry.lessons.some(({ id }) => id === lessons[index].id));
+      if (!courseModule) throw new Error('Missing fixture module.');
+      const moduleToggle = outline.getByText(courseModule.titles[locale] ?? '', { exact: true });
+      const lessonButton = outline.getByRole('button', { name: title, exact: true });
+      if (!(await lessonButton.isVisible())) await moduleToggle.click();
+      await lessonButton.click();
       await expect(page.locator('#current-lesson').getByRole('heading', { name: title, exact: true })).toBeVisible();
     };
     // The Compose lesson has snippets wide enough to verify keyboard scrolling on narrower viewports.

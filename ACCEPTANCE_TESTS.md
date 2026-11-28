@@ -90,3 +90,9 @@ Run `bash infra/verify.sh` for the cumulative Phases 1–11 gate.
 - Verify exact template and checker pairs, the new SQL routine ACLs, launch replay, per-learner concurrency across tracks, and denial of cross-user and cross-session access. Verify a mismatched checker cannot record provenance.
 - Run both new exercises against the real bridge, controller, and sandbox. Confirm failed and passed checks, persisted `SYSTEM_VERIFIED` provenance, private mastery credit, and removal of completed concepts from the learner's Weakest Concepts queue.
 - Exercise both locales and Light, Dark, and System themes at 390×844, 1280×800, and 1440×900. Check keyboard focus, text direction, and page width. Confirm stop and expiry teardown and inspect isolation and offline expiry for both new templates. Retain all previous checks in `bash infra/verify.sh`. [Phase 12 evidence](PLANS.md#phase-12--multi-track-real-labs-expansion)
+
+## DevOps platform foundation
+
+Run the cumulative `bash infra/verify.sh` entry point. The Studio browser scenario collapses a module, searches for a lesson, opens it with the keyboard, previews its LTR code, and saves and publishes through the existing scoped authoring flow. The learner scenario verifies available languages on the course landing and continues through enrollment, bookmarking, progress, locale switching, and grading. The curated-course test opens collapsed modules and repeats the existing bilingual, mobile, and desktop checks.
+
+[Product acceptance coverage](DEVOPS_PLATFORM_IMPLEMENTATION.md#acceptance-coverage) · [Observed gate results](PLANS.md#devops-platform-foundation)

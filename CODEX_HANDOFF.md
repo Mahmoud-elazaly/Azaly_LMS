@@ -21,6 +21,12 @@ Phase 11 sets the package version to `1.0.0` and passed the local cumulative pla
 
 Version `1.1.0` adds the Linux file permissions and Prometheus metrics exposition exercises alongside NGINX. Migration `0013_multi_track_real_labs` adds the template links and enables the new checker pairs in the existing database. The lab bridge and controller must use the updated worker protocol and the controller must use the newly approved sandbox image ID before the updated app enables starts. [Lab architecture](LAB_ARCHITECTURE.md#phase-12-multi-track-workspaces) · [Phase 12 evidence](PLANS.md#phase-12--multi-track-real-labs-expansion)
 
+## DevOps platform foundation
+
+The platform specification and its offline prototype inform the new product roadmap. The initial work is on `feat/devops-platform-foundation`, based on `3f530c4`. It adds the published course landing, shared learner and Studio lesson rendering, and focused curriculum editing within the existing lesson and draft IDs. The existing `v1.1.0` deployment is still the operating baseline.
+
+The first Prometheus/Grafana content slice requires the approved migration and risk plan, a versioned block contract, and a bounded native query engine. Public curriculum projection, package compatibility, and expanded lab capabilities remain later work. [Platform implementation](DEVOPS_PLATFORM_IMPLEMENTATION.md) · [Verification evidence](PLANS.md#devops-platform-foundation)
+
 ## Release and operating state
 
 | Check | Observed for `v1.1.0` |

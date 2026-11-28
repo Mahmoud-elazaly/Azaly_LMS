@@ -41,6 +41,27 @@ async function createCourse(page: Page, slug: string, english: string, arabic: s
   await page.getByLabel('Lesson title').fill('الخطوات الأولى');
   await page.getByLabel('Block content').fill('printf "مرحبا"');
   await expect(page.getByLabel('Block content')).toHaveAttribute('dir', 'ltr');
+  await page.getByLabel('Content language').selectOption('en');
+  await page.getByRole('button', { name: 'Add lesson' }).click();
+  await page.getByLabel('Lesson title').fill('Inspect the kernel');
+  await page.getByRole('button', { name: 'Add block' }).click();
+  await page.getByLabel('Block content').fill('Identify the running kernel.');
+  await page.getByLabel('Content language').selectOption('ar');
+  await page.getByLabel('Lesson title').fill('افحص الـ Kernel');
+  await page.getByLabel('Block content').fill('شوف إصدار الـ Kernel اللي شغّال.');
+  await page.getByLabel('Content language').selectOption('en');
+  const outline = page.getByRole('navigation', { name: 'Course outline' });
+  await outline.getByText('Getting started', { exact: true }).click();
+  await expect(outline.getByRole('button', { name: 'First steps' })).toBeHidden();
+  await outline.getByLabel('Search curriculum').fill('First steps');
+  await expect(outline.getByRole('button', { name: 'Inspect the kernel' })).toHaveCount(0);
+  await outline.getByRole('button', { name: 'First steps' }).press('Enter');
+  await expect(page.getByLabel('Block content')).toHaveValue('uname -a');
+  await page.getByRole('button', { name: 'Preview draft' }).click();
+  const previewCode = page.getByRole('group', { name: 'Code example' });
+  await expect(previewCode).toHaveText('uname -a');
+  await expect(previewCode).toHaveAttribute('dir', 'ltr');
+
   await page.getByRole('button', { name: 'Save draft' }).click();
   await expect(editor(page).getByRole('status')).toHaveText('Draft saved.');
   return new URL(page.url()).searchParams.get('id');

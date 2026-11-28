@@ -75,7 +75,7 @@ export function LocaleSwitch({ locale, language }: { locale: Locale; language: s
       onClick={(event) => {
         const hash = window.location.hash;
         const retain = suffix === 'activate' ? hash : suffix === 'learning' &&
-          /^#(?:current-lesson|(?:quiz|guided)-[a-f0-9-]{36})$/.test(hash);
+          /^#(?:current-lesson|course-guided-labs|course-checks|(?:quiz|guided)-[a-f0-9-]{36})$/.test(hash);
         if (!retain || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         window.location.replace(alternate + hash);
