@@ -283,8 +283,8 @@ function DraftPreview({ document, locale, selection }: {
   </article>;
 }
 
-export function CourseEditor({ locale, draft, bank, lessonId }: {
-  locale: Locale; draft: StudioCourse; bank: BankQuestion[]; lessonId?: string;
+export function CourseEditor({ locale, draft, bank, lessonId, openPreview }: {
+  locale: Locale; draft: StudioCourse; bank: BankQuestion[]; lessonId?: string; openPreview?: boolean;
 }) {
   const router = useRouter();
   const text = builderCopy(locale);
@@ -295,7 +295,7 @@ export function CourseEditor({ locale, draft, bank, lessonId }: {
     const first = draft.document.modules[0];
     return first && { moduleId: first.id, lessonId: first.lessons[0]?.id };
   });
-  const [preview, setPreview] = useState(false);
+  const [preview, setPreview] = useState(Boolean(openPreview && selection?.lessonId === lessonId && lessonId));
   const [document, setDocument] = useState(draft.document);
   const [saved, setSaved] = useState(draft.document);
   const [version, setVersion] = useState(draft.version);

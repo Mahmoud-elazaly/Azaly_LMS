@@ -411,6 +411,7 @@ button.identity-button { overflow: hidden; text-overflow: ellipsis; }
 .syllabus-disclosure summary span { color: var(--muted); font-size: .875rem; font-weight: 400; margin-inline-start: .5rem; }
 .syllabus-disclosure ol { margin-block: 0 1rem; padding-inline: 2.5rem 1rem; }
 .syllabus-disclosure li + li { margin-block-start: .4rem; }
+.syllabus-lessons a { display: inline-block; padding-block: .2rem; color: var(--accent); text-decoration: underline; text-underline-offset: .18em; }
 
 .curriculum-outline { display: grid; gap: .5rem; min-inline-size: 0; }
 .curriculum-outline label, .curriculum-outline input { inline-size: 100%; }

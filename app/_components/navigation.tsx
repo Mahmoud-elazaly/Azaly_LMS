@@ -1,6 +1,6 @@
 'use client';
 
-import { selectedCoursePath, returnPath } from '@/features/identity/return-path';
+import { courseLessonPath, selectedCoursePath, returnPath } from '@/features/identity/return-path';
 import { usePathname, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import type { ComponentProps } from 'react';
@@ -43,7 +43,9 @@ export function LocaleSwitch({ locale, language }: { locale: Locale; language: s
   const query = useSearchParams();
   let alternate = `/${other}${suffix ? `/${suffix}` : ''}`;
   if (suffix === 'learning' || suffix === 'builder') {
-    alternate = selectedCoursePath(other, suffix, query.get('id'), query.get('lesson'));
+    alternate = selectedCoursePath(other, suffix, query.get('id'), query.get('lesson'), query.get('view'));
+  } else if (suffix.startsWith('courses/') && suffix.split('/').length === 2) {
+    alternate = courseLessonPath(other, suffix.slice('courses/'.length), query.get('lesson'));
   } else if (suffix === 'real-lab') {
     const version = query.get('template');
     if (isLabTemplateVersion(version)) alternate = realLabHref(other, version);

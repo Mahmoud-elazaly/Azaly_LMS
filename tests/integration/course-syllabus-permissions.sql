@@ -19,8 +19,8 @@ INSERT INTO public.course_translations (version_id,locale,title,summary) VALUES
 INSERT INTO authoring.snapshots (version_id,document)
 SELECT id, '{
   "modules":[{"titles":{"en":"Visible module"},"lessons":[
-    {"titles":{"en":"First lesson"},"blocks":[{"translations":{"en":"private-lesson-body"}}]},
-    {"titles":{"en":"Second lesson"},"blocks":[]}
+    {"id":"03160000-0000-4000-8000-000000000061","titles":{"en":"First lesson"},"blocks":[{"translations":{"en":"private-lesson-body"}}]},
+    {"id":"03160000-0000-4000-8000-000000000062","titles":{"en":"Second lesson"},"blocks":[]}
   ]}],
   "quizzes":[{"titles":{"en":"Visible quiz"},"questions":[{"correct":1}]}],
   "guidedLabs":[{
@@ -57,7 +57,9 @@ SET LOCAL ROLE academy_reader;
 DO $public$
 BEGIN
   IF public.course_syllabus('03160000-0000-4000-8000-000000000012', 'en') IS DISTINCT FROM '{
-     "modules":[{"title":"Visible module","lessons":["First lesson","Second lesson"]}],
+     "modules":[{"title":"Visible module","lessons":[
+       {"id":"03160000-0000-4000-8000-000000000061","title":"First lesson"},
+       {"id":"03160000-0000-4000-8000-000000000062","title":"Second lesson"}]}],
      "quizzes":["Visible quiz"],"guidedLabs":["Visible lab"]}'::jsonb
   THEN RAISE EXCEPTION 'Syllabus did not return the exact localized title projection'; END IF;
 

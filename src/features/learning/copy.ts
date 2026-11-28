@@ -15,6 +15,9 @@ const en = {
   publicationRevision: (revision: number) => `Current catalog revision ${revision}`,
   enrollmentRevision: (revision: number) => `Your enrollment uses revision ${revision}.`,
   enrollmentLanguageUnavailable: 'Your enrolled revision is unavailable in this language.',
+  selectedLesson: 'Selected lesson',
+  studioLessonLinks: 'Lesson links open the current draft in Studio preview.',
+  lessonOutsideEnrollment: 'This lesson is unavailable in your enrolled revision. You can continue with the lessons below.',
   continueCourse: 'Continue learning', continueArabic: 'Continue in Arabic', continueEnglish: 'Continue in English',
 };
 const ar: typeof en = {
@@ -32,6 +35,9 @@ const ar: typeof en = {
   publicationRevision: (revision: number) => `الإصدار الحالي في الدليل ${new Intl.NumberFormat('ar-EG').format(revision)}`,
   enrollmentRevision: (revision: number) => `إنت مسجّل على الإصدار ${new Intl.NumberFormat('ar-EG').format(revision)}.`,
   enrollmentLanguageUnavailable: 'الإصدار اللي إنت مسجّل فيه مش متاح باللغة دي.',
+  selectedLesson: 'الدرس اللي اخترته',
+  studioLessonLinks: 'روابط الدروس بتفتح معاينة المسودة الحالية في Studio.',
+  lessonOutsideEnrollment: 'الدرس ده مش موجود في الإصدار اللي إنت مسجّل فيه. تقدر تكمّل من الدروس اللي تحت.',
   continueCourse: 'كمّل الدورة', continueArabic: 'كمّل بالعربي', continueEnglish: 'كمّل بالإنجليزي',
 };
 

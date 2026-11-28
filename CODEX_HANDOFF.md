@@ -1,6 +1,6 @@
 # Azaly LMS application handover
 
-**Reviewed 2026-11-28.** Azaly LMS `v1.2.1` was released at merge commit `eeead52fb6ecccf94eb73c83cb97c2b92f9b6440`. The self-hosted Arabic and English LMS serves infrastructure and DevOps training with private authoring, learner progress, assessments, Guided Labs, isolated Real Labs, course import, mastery, technical interviews, and a browser Workbench. [Release](https://github.com/Mahmoud-elazaly/Azaly_LMS/releases/tag/v1.2.1) · [Visibility PR](https://github.com/Mahmoud-elazaly/Azaly_LMS/pull/15) · [Roadmap](ROADMAP.md)
+**Reviewed 2026-11-29.** Azaly LMS `v1.3.0` was released at merge commit `846875e7cdf93bd44de179fe13640773d36aafb6`. The Arabic and English LMS serves DevOps training with a public syllabus, private authoring, learner assessments and progress, Guided Labs, isolated Real Labs, course import, mastery, technical interviews, and a browser Workbench. [Release](https://github.com/Mahmoud-elazaly/Azaly_LMS/releases/tag/v1.3.0) · [Syllabus PR](https://github.com/Mahmoud-elazaly/Azaly_LMS/pull/16) · [Roadmap](ROADMAP.md)
 
 ## Where each role starts
 
@@ -35,16 +35,20 @@ Studio shows whether a saved draft is private, withdrawn, or differs from the cu
 
 Course detail at `/[locale]/courses/[slug]` shows a public outline built from the same visible snapshot as its title and language links. The Learning Player remains enrollment-scoped. Migration `0015` adds the catalog projection and allows the existing authoring workflow to import larger courses with native Guided Labs. Keep local Docker Mastery content on the canonical `docker-mastery` slug and preserve existing IDs when adding a batch. [Architecture](ARCHITECTURE.md#published-syllabus-and-course-consolidation) · [Gate evidence](PLANS.md#published-syllabus-and-docker-mastery)
 
+## Syllabus lesson links
+
+Published lesson titles link by stable lesson ID. Guests carry a validated selection through sign-in. New Students confirm enrollment and start at that lesson. Enrolled Students use the existing revision pin and may see a message if the selected lesson appeared only in a later revision. Authorized authors open the current draft at that lesson in Studio preview. [Architecture](ARCHITECTURE.md#syllabus-lesson-navigation)
+
 ## Release and operating state
 
-| Check | Observed for `v1.2.1` |
+| Check | Observed for `v1.3.0` |
 | --- | --- |
-| Delivery | PR #15 auto-merged after the required **Foundation checks** `verify` job passed. The annotated origin tag points to the merge commit and the GitHub Release is published. |
-| Cumulative gate | `bash infra/verify.sh` exited 0 with 72 unit tests, 28 Chromium tests, 12 PostgreSQL permission suites, and six historical upgrade rehearsals. |
-| Local development | Applied additive migration `0014` and rebuilt `academy-dev` with the existing lab overlay. PostgreSQL retained its container and the `academy-dev_postgres-data` volume. The database now has 15 applied migrations. The course data fingerprint matched before and after. |
-| Smoke checks | Health and readiness returned HTTP 200. Both locale footers showed `1.2.1`. Phase 01 was present in both catalogs, Phase 02 stayed private, public registration returned 404, and guest authoring returned 401. |
+| Delivery | The required **Foundation checks** `verify` job passed and [PR #16](https://github.com/Mahmoud-elazaly/Azaly_LMS/pull/16) auto-merged. The annotated tag points to the merge commit. |
+| Cumulative gate | `bash infra/verify.sh` exited 0 with 73 unit tests, 29 Chromium tests, 13 PostgreSQL permission suites and six historical upgrade rehearsals. |
+| Local development | Applied `0015`, rebuilt `academy-dev` and retained the original PostgreSQL container and `academy-dev_postgres-data`. The database has 16 applied migrations. |
+| Smoke checks | Health and readiness returned 200. Both footers showed `1.3.0`. The two archived course detail paths returned 404 in both locales and sign-up returned 404. |
 
-[Release and deployment evidence](PLANS.md#v121-release-and-local-deployment) · [GitHub check](https://github.com/Mahmoud-elazaly/Azaly_LMS/actions/runs/46192493140) · [P0 operating history](PLANS.md#v120-release-and-local-deployment)
+[Release and deployment evidence](PLANS.md#v130-release-and-local-deployment) · [CI](https://github.com/Mahmoud-elazaly/Azaly_LMS/actions/runs/46198687627)
 
 ## System boundaries
 

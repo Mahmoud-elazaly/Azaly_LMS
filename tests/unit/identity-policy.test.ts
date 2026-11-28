@@ -26,6 +26,20 @@ describe('identity role policy', () => {
 });
 
 describe('account return paths', () => {
+  it('accepts exact lesson selections and preview mode only on a Studio lesson', async () => {
+    const { returnPath } = await import('../../src/features/identity/return-path');
+    const id = '1800ab00-20de-4c60-8175-55db381a66bc';
+    const lesson = 'e75db6af-c848-472a-a619-d87a34fd6857';
+    const catalog = `/ar/courses/docker-mastery?lesson=${lesson}`;
+    const preview = `/ar/builder?id=${id}&lesson=${lesson}&view=preview`;
+    expect(returnPath('ar', catalog)).toBe(catalog);
+    expect(returnPath('ar', preview)).toBe(preview);
+    for (const path of [catalog + '&view=preview', catalog + '#start', preview.replace('builder', 'learning'),
+      `/ar/builder?id=${id}&view=preview`, '/ar/courses/docker-mastery?lesson=invalid']) {
+      expect(returnPath('ar', path)).toBe('/ar/dashboard');
+    }
+  });
+
   it('rejects external, encoded, and cross-locale destinations', async () => {
     const { returnPath } = await import('../../src/features/identity/return-path');
     expect(returnPath('ar', '/ar/profile')).toBe('/ar/profile');
