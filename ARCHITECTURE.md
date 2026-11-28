@@ -82,8 +82,14 @@ Studio's scoped draft read compares its saved document with the latest published
 
 ## Published syllabus and course consolidation
 
-The public course detail reads its syllabus from the same eligible revision as the title and summary. The catalog database role executes `public.course_syllabus(uuid, public.course_locale)`. A dedicated non-login definer selects only localized module, lesson, Guided Lab, and quiz titles in snapshot order. It rechecks publication time, withdrawal, the latest revision and exact locale. The catalog list continues to read metadata without loading snapshots. Courses with metadata only keep their landing page without an outline.
+The public course detail reads its syllabus from the same eligible revision as the title and summary. The catalog database role executes `public.course_syllabus(uuid, public.course_locale)`. A dedicated non-login definer selects localized module, lesson, Guided Lab, and quiz titles in snapshot order, with the stable lesson IDs used by the navigation links. It rechecks publication time, withdrawal, the latest revision and exact locale. The catalog list continues to read metadata without loading snapshots. Courses with metadata only keep their landing page without an outline.
 
 The public landing page uses native disclosure controls and language links. The primary action signs in guests, enrolls new Students through the existing origin-checked mutation, or resumes an owned enrollment at its saved lesson. Study always uses the pinned revision and retains its existing grading and lab authorization.
 
 Docker Mastery uses a single `docker-mastery` manifest. The importer handles native Guided Lab JSON files and an optional allowlisted simulation marker in the same draft. Adding future modules to this manifest preserves existing import keys and produces a new revision when an author publishes the draft. Previous course rows can be archived through the authoring service, keeping their snapshots and enrollment history. [Verification](PLANS.md#published-syllabus-and-docker-mastery)
+
+## Syllabus lesson navigation
+
+Course detail uses the canonical ID of each localized lesson in the latest published snapshot. A guest can sign in with an exact locale-specific lesson return path. A Student without an enrollment confirms the existing enrollment action before opening the chosen lesson. A Student with an enrollment opens the lesson in their pinned revision and uses an available language if needed. When the chosen ID is absent from their revision, Learn explains the difference and loads the saved or first lesson.
+
+The course detail uses the scoped Studio listing to offer authors a preview link. Studio rechecks access and opens preview mode with the same canonical lesson ID. Studio preview shows the current draft, and the public page never loads its body. [Gate evidence](PLANS.md#syllabus-lesson-navigation-and-docker-mastery-phase-03)

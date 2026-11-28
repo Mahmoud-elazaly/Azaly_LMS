@@ -22,7 +22,7 @@ async function send(input: LearnerInput): Promise<Response> {
   return response;
 }
 
-export function EnrollButton({ slug, locale }: { slug: string; locale: Locale }) {
+export function EnrollButton({ slug, locale, lessonId }: { slug: string; locale: Locale; lessonId?: string }) {
   const router = useRouter();
   const text = learningCopy(locale);
   const [pending, setPending] = useState(false);
@@ -33,7 +33,7 @@ export function EnrollButton({ slug, locale }: { slug: string; locale: Locale })
     setFailed(false);
     try {
       const { id }: { id: string } = await (await send({ operation: 'enroll', slug, locale })).json();
-      router.push(`/${locale}/learning?id=${encodeURIComponent(id)}`);
+      router.push(selectedCoursePath(locale, 'learning', id, lessonId));
     } catch {
       setFailed(true);
     } finally {
@@ -160,6 +160,7 @@ export function CoursePlayer({ locale, data, lessonId: explicitLesson }: { local
 
   return <div className="builder-fields course-player">
     {data.content ? <>
+      {explicitLesson && !lessons.some(({ id }) => id === explicitLesson) && <p role="status">{text.lessonOutsideEnrollment}</p>}
       <h1>{data.content.title}</h1>
       <label>{text.progress}<progress max={100} value={progressPercent(completed, lessons.length)} /></label>
       <p>{text.completed} <bdi>{completed}/{lessons.length}</bdi></p>

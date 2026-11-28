@@ -3,8 +3,10 @@ import { database } from '@/db/client';
 import { courses, courseTranslations, courseVersions } from '@/db/schema';
 import type { Locale } from '@/i18n/locales';
 
+export type SyllabusLesson = { id: string | null; title: string };
+
 export type CourseSyllabus = {
-  modules: { title: string; lessons: string[] }[];
+  modules: { title: string; lessons: SyllabusLesson[] }[];
   quizzes: string[];
   guidedLabs: string[];
 };

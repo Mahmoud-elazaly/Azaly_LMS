@@ -99,6 +99,6 @@ The Studio and enrollment projections use their existing non-login definers, fix
 
 ## Public syllabus boundary
 
-The catalog role can execute only the title projection. It receives no table or column privileges on the authoring schemas. The projection's fixed search path, dedicated non-login owner and explicit execute grant constrain access to eligible public revision and locale combinations. Draft changes, learner state, lesson blocks, lab commands and evidence, quiz questions and keys stay outside the projection.
+The catalog role can execute the public syllabus projection, which contains localized titles and stable lesson IDs. It receives no table or column privileges on the authoring schemas. The projection's fixed search path, dedicated non-login owner and explicit execute grant constrain access to eligible public revision and locale combinations. Draft changes, learner state, lesson blocks, lab commands and evidence, quiz questions and keys stay outside the projection.
 
 The importer keeps its total input, ZIP entry and expansion bounds and validates native Guided Labs with the existing schema and database triggers. The sole accepted simulation marker invokes the existing bounded browser activity. Publishing and archiving continue through the staff authorization and version checks.

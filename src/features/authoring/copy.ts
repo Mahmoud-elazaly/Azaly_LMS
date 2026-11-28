@@ -1,6 +1,7 @@
 import type { Locale } from '../../i18n/locales';
 
 const en = {
+  previewLessonUnavailable: 'This published lesson is no longer in the current draft.',
   builder: 'Course builder', preview: 'Preview draft', create: 'Create course', slug: 'Course slug', position: 'Catalog order',
   courseTitle: 'Course title', summary: 'Course summary', language: 'Content language',
   addQuiz: 'Add quiz', quizTitle: 'Quiz title', addQuestion: 'Add question', questionPrompt: 'Question',
@@ -27,6 +28,7 @@ const en = {
   enrollmentPin: 'Existing learners continue on the revision they enrolled in.',
 };
 const ar: typeof en = {
+  previewLessonUnavailable: 'الدرس المنشور ده مش موجود في المسودة الحالية.',
   builder: 'منشئ الدورات', preview: 'معاينة المسودة', create: 'إنشاء دورة', slug: 'معرّف الدورة', position: 'ترتيب الدليل',
   courseTitle: 'عنوان الدورة', summary: 'ملخص الدورة', language: 'لغة المحتوى',
   addQuiz: 'إضافة اختبار', quizTitle: 'عنوان الاختبار', addQuestion: 'إضافة سؤال', questionPrompt: 'السؤال',

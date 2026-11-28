@@ -115,3 +115,9 @@ Chromium exercises a private draft, English-only publication, saved bilingual ch
 - Start with a private imported course and verify public detail returns 404. Publish it and verify one catalog entry, seven expandable modules, 19 lessons, 24 Guided Labs and 19 quizzes in both languages. The cumulative gate uses a synthetic archive with the same counts and a document larger than the prior draft limit. Grading keys and instructor material for the real course stay in the local course package.
 - Test keyboard disclosure, the language switcher and Light, Dark and System themes at 390×844, 1280×800 and 1440×900. Start the course in Arabic, continue in English, and confirm the same lesson is rendered with LTR code.
 - Under the catalog role, verify the exact title-only payload and denial for superseded, scheduled, withdrawn, unpublished and unavailable-language revisions. Confirm the catalog role cannot select snapshots. [Gate evidence](PLANS.md#published-syllabus-and-docker-mastery)
+
+## Syllabus lesson links
+
+- Activate a non-first lesson from the catalog by keyboard. Guests reach sign-in with an allowlisted selection. A new Student confirms enrollment and opens the chosen lesson in Learn. An enrolled Student opens it directly.
+- Open the same published lesson as a course author in both locales. Studio shows the current draft preview for that stable lesson ID and preserves LTR code. Existing author scope continues to apply.
+- Follow a newer published lesson from an older enrollment. Learn explains the revision difference and retains the old content and progress. PostgreSQL still returns only published lesson IDs and titles, plus the existing module, quiz and Guided Lab titles. [Evidence](PLANS.md#syllabus-lesson-navigation-and-docker-mastery-phase-03)

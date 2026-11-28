@@ -19,15 +19,16 @@ export default async function BuilderPage({ params, searchParams }: PageProps<'/
   if (!isLocale(locale)) notFound();
   const text = builderCopy(locale);
   const t = copy(locale);
-  const { id, lesson } = await searchParams;
+  const { id, lesson, view } = await searchParams;
   const principal = await currentPrincipal();
-  if (!principal) redirect(`/${locale}/login?next=${encodeURIComponent(selectedCoursePath(locale, 'builder', id, lesson))}`);
+  if (!principal) redirect(`/${locale}/login?next=${encodeURIComponent(selectedCoursePath(locale, 'builder', id, lesson, view))}`);
   if (!authorRoles.some((role) => role === principal.role)) {
     return <section className="page-copy"><h1>{text.builder}</h1><p>{text.denied}</p></section>;
   }
 
   if ((id !== undefined && !z.uuid().safeParse(id).success) ||
-      (lesson !== undefined && (!id || !z.uuid().safeParse(lesson).success))) notFound();
+      (lesson !== undefined && (!id || !z.uuid().safeParse(lesson).success)) ||
+      (view !== undefined && (view !== 'preview' || !lesson))) notFound();
   let result: { courses: Awaited<ReturnType<typeof listCourses>>; draft: Awaited<ReturnType<typeof readDraft>> | null;
     bank: Awaited<ReturnType<typeof listBankQuestions>> }
     | { error: string };
@@ -48,8 +49,10 @@ export default async function BuilderPage({ params, searchParams }: PageProps<'/
   return <section className="page-copy">
     <h1>{text.builder}</h1>
     <AuthoringNavigation locale={locale} active="builder" />
+    {view === 'preview' && draft && !draft.document.modules.some((module) => module.lessons.some((item) => item.id === lesson)) &&
+      <p role="status">{text.previewLessonUnavailable}</p>}
     {draft && <CourseEditor key={draft.id} locale={locale} draft={draft} bank={bank}
-      lessonId={typeof lesson === 'string' ? lesson : undefined} />}
+      lessonId={typeof lesson === 'string' ? lesson : undefined} openPreview={view === 'preview'} />}
     <section className="notice creator-card" aria-labelledby="new-course">
       <h2 id="new-course">{t('newCourse')}</h2>
       <CourseCreator locale={locale} />

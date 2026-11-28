@@ -50,6 +50,22 @@ test('imports, publishes and starts the unified Docker Mastery course in both la
     expect(published.status()).toBe(200);
     expect((await importCourseDraft(course, actor.token)).status).toBe('unchanged');
 
+    const targetLesson = course.modules[0].lessons[1];
+    await page.goto('/ar/courses/docker-mastery');
+    await page.getByRole('link', { name: targetLesson.titles.ar, exact: true }).press('Enter');
+    await expect(page).toHaveURL(/\/ar\/login\?next=/);
+    const selectedPath = new URL(page.url()).searchParams.get('next')!;
+    expect(selectedPath).toBe(`/ar/courses/docker-mastery?lesson=${targetLesson.id}`);
+
+    for (const locale of locales) {
+      await owner.goto(`/${locale}/courses/docker-mastery`);
+      await owner.getByRole('link', { name: targetLesson.titles[locale], exact: true }).click();
+      await expect(owner).toHaveURL(`/${locale}/builder?id=${draft.id}&lesson=${targetLesson.id}&view=preview`);
+      const preview = owner.locator('#draft-preview');
+      await expect(preview.getByRole('heading', { name: targetLesson.titles[locale], exact: true })).toBeVisible();
+      await expect(preview.locator('pre[dir="ltr"]').first()).toContainText('printf');
+    }
+
     const learner = await createTestLearner();
     expect((await page.request.post('/api/auth/sign-in/email', {
       headers: { Origin: origin }, data: { email: learner.email, password: learner.password },
@@ -92,13 +108,24 @@ test('imports, publishes and starts the unified Docker Mastery course in both la
         }
       }
 
-      if (locale === 'ar') await page.getByRole('button', { name: text.enroll, exact: true }).click();
+      if (locale === 'ar') {
+        await page.getByRole('link', { name: targetLesson.titles.ar, exact: true }).click();
+        await expect(page).toHaveURL(selectedPath);
+        await expect(page.getByText(text.selectedLesson, { exact: false })).toContainText(targetLesson.titles.ar!);
+        await page.getByRole('button', { name: text.enroll, exact: true }).click();
+        await expect(page).toHaveURL(new RegExp(`&lesson=${targetLesson.id}$`));
+      }
       else await page.getByRole('link', { name: text.continueCourse, exact: true }).click();
       await expect(page).toHaveURL(new RegExp(`/${locale}/learning\\?id=`));
       await expect(page.locator('#current-lesson').getByRole('heading', {
-        name: course.modules[0].lessons[0].titles[locale], exact: true,
+        name: (locale === 'ar' ? targetLesson : course.modules[0].lessons[0]).titles[locale], exact: true,
       })).toBeVisible();
       await expect(page.locator('#current-lesson pre[dir="ltr"]').first()).toContainText('printf');
+      if (locale === 'en') {
+        await page.goto(route);
+        await page.getByRole('link', { name: targetLesson.titles.en, exact: true }).click();
+        await expect(page.locator('#current-lesson h2')).toHaveText(targetLesson.titles.en!);
+      }
     }
   } finally {
     await Promise.all([owner.close(), database.end(), rm(fixture, { recursive: true, force: true })]);

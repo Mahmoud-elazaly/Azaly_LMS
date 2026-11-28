@@ -584,3 +584,27 @@ The first cumulative gate exited 1 because the new Playwright fixture expected a
 The second run passed the new Docker Mastery scenario. The combined invocation exhausted Better Auth's eight-sign-in limit and stopped the existing learner test at its ninth sign-in. Moved the new scenario to its own Playwright server invocation while retaining both suites and the application rate limit.
 
 **Needs verification** for general learner release includes independent Egyptian Arabic and subject-matter review and target-VM lab execution. No terminal results or benchmarks were generated for the authored labs.
+
+### v1.3.0 release and local deployment
+
+| Check | Observed result |
+| --- | --- |
+| PR and release | `gh pr merge 16 --auto --merge --delete-branch` armed auto-merge. `gh pr checks 16 --watch --interval 20` exited 0. GitHub reported the merge at `846875e7cdf93bd44de179fe13640773d36aafb6`. Synced `main` and tags with `git pull --ff-only origin main` and `git fetch --tags --prune`, then deleted the local branch. The published `v1.3.0` release's annotated origin tag resolves to the merge commit. [PR](https://github.com/Mahmoud-elazaly/Azaly_LMS/pull/16) · [CI](https://github.com/Mahmoud-elazaly/Azaly_LMS/actions/runs/46198687627) · [Release](https://github.com/Mahmoud-elazaly/Azaly_LMS/releases/tag/v1.3.0) |
+| Migration and rebuild | Ran `docker compose -p academy-dev --env-file .env --env-file .env.real-lab.local -f compose.yaml -f infra/compose.dev.yaml -f infra/compose.lab.yaml --profile lab-local run --rm --build migrate` and the corresponding `up -d --build --wait dev`. Both exited 0. PostgreSQL retained the same container and `academy-dev_postgres-data`. Applied migration count is 16. |
+| Course promotion | The migration runner validated the read-only archive and called `authoring.import_draft` and `authoring.course_command` in one transaction under the existing authorized development Owner. The canonical course was created and published at revision 1. Both split courses were archived. The existing versions, translations, snapshots, draft content and enrollment fingerprint matched the pre-promotion values. |
+| Local smoke | Health and readiness returned 200. Sign-up returned 404. Both catalogs showed one Docker Mastery course with the full outline, and both locale footers showed `1.3.0`. The local Chromium smoke checked 24 viewport and theme combinations and started the real course in Arabic. Continuing in English reused the same enrollment and rendered the first lesson's code in LTR. The temporary verification account was removed. |
+
+The initial promotion runner lacked the importer modules in the migrate image. Retried with the released `src/` mounted read-only. The retry completed and the original pre-deployment database fingerprint matched after promotion and smoke cleanup. Direct `/ar` and `/en` requests each returned HTTP 200 with footer `1.3.0`.
+
+## Syllabus lesson navigation and Docker Mastery Phase 03
+
+Started from `846875e7cdf93bd44de179fe13640773d36aafb6` on `fix/syllabus-lesson-links` after `git pull --ff-only origin main` reported main was current. The published syllabus projected plain lesson titles, so selected text could not open Learn or a staff preview. Migration `0016` adds stable lesson IDs to that same bounded projection. Guests retain the selection through sign-in, Students open or enroll through Learn, and authorized course staff open Studio preview. The LMS keeps its existing role checks, publication boundaries and revision pins.
+
+| Command or check | Observed result |
+| --- | --- |
+| UI/UX Pro Max course and Next.js navigation searches | Used visible underlined links with the existing palette, focus styles and RTL layout. |
+| Offline `node scripts/import-course.ts --dry-run` on the canonical archive | Exited 0 with `{"status":"validated","slug":"docker-mastery","modules":10,"lessons":29,"quizzes":29,"guidedLabs":34,"warnings":[]}`. The original module, quiz, and lab lists remained intact as ordered prefixes. The prior import entries remained byte-identical except the appended manifest. |
+| New content checks | Ten Bash blocks matched across locales and passed `bash -n`. Chromium rendered 20 new localized diagrams in Neutral and Dark, for 40 renders. The batch adds 50 assessment items and brings the draft total to 145. |
+| `bash infra/verify.sh` | Exited 0 with lint, typecheck, builds, 74 unit tests, 29 Chromium tests, 13 PostgreSQL permission suites and six historical upgrade rehearsals. Chromium exercised lesson selection in Arabic and English, staff preview, enrollment, keyboard activation, existing themes and viewport coverage, and older enrolled revisions. The credential and Real Lab checks passed. |
+
+The local course package and private grading keys stay outside the public repository. **Needs verification** includes independent Egyptian Arabic and technical review and execution of Phase 03 on the target VMs, TLS sandbox registry and multi-platform builder.

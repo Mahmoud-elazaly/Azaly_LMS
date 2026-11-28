@@ -40,6 +40,8 @@ function editions(slug: string) {
     modules: [{ id: moduleId, titles: { en: 'Examine a training file', ar: 'افحص ملف التدريب' }, lessons: [
       { id: lessonId, titles: { en: 'Inspect the file', ar: 'بص على الملف' },
         blocks: [{ id: blockId, type: 'code', translations: { en: 'stat training.txt', ar: 'stat training.txt' } }] },
+      { id: randomUUID(), titles: { en: 'Compare file modes', ar: 'قارن صلاحيات الملفات' },
+        blocks: [{ id: randomUUID(), type: 'code', translations: { en: 'ls -l', ar: 'ls -l' } }] },
     ] }],
     quizzes: [{ id: randomUUID(), titles: { en: 'File check', ar: 'مراجعة الملف' }, questions: [{
       id: randomUUID(), correct: 0, translations: {
@@ -136,6 +138,12 @@ test('publishing and republishing keep catalog and learner editions distinct, wi
     await expect(page.getByRole('progressbar')).toHaveAttribute('value', '100');
     await expect(page.getByRole('heading', { name: 'File check' })).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'Inspect metadata' })).toHaveCount(0);
+
+    await page.goto(`/ar/courses/${slug}`);
+    await page.getByRole('link', { name: 'قارن صلاحيات الملفات', exact: true }).click();
+    await expect(page.getByText(en.lessonOutsideEnrollment)).toBeVisible();
+    await expect(page.locator('#current-lesson pre')).toHaveText('ls -l');
+    await expect(page.getByRole('progressbar')).toHaveAttribute('value', '100');
 
     await signIn(newLearner, newcomer.email, newcomer.password);
     expect((await newLearner.request.get(`/api/learning?locale=en&id=${pinnedId}`)).status()).toBe(403);
