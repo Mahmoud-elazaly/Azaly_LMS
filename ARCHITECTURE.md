@@ -51,3 +51,25 @@ The cumulative gate audits routine owners and grants, builds browser assets with
 The Student workspace keeps the NGINX route exercise and adds versioned Linux file permissions and Prometheus metrics exposition exercises. The selected template is part of the locale-aware route. The learner runtime passes it only on start. A grant redemption and durable job both resolve the template from the stored attempt, and the controller checks the sandbox label before operating on it. All three exercises share the existing bridge, controller, sandbox resource envelope, and database lifecycle.
 
 The Knowledge Graph and Weakest Concepts use template-specific practice links. The mastery projection reads successful checks after the sandbox is destroyed and scopes the evidence by learner. The two new exercises add independent concepts and preserve existing concept scoring and lesson links. [Lab architecture](LAB_ARCHITECTURE.md#phase-12-multi-track-workspaces) · [Phase 12 evidence](PLANS.md#phase-12--multi-track-real-labs-expansion)
+
+
+## DevOps platform foundation
+
+Studio scopes the active lesson editor by the existing module and lesson IDs. Draft edits continue through the existing version-checked authoring command. Studio preview and the published player render supported lesson blocks through `app/_components/lesson-content.tsx`. The curriculum outline uses the localized titles for search and the canonical IDs for selection. Learner navigation persists the selected lesson through the existing enrollment command.
+
+Course landing reads available languages from the same published revision as its public title and summary. The catalog reader still uses the three existing metadata tables. Snapshot access remains owned by authoring and learning services. [Platform implementation](DEVOPS_PLATFORM_IMPLEMENTATION.md)
+
+
+## DevOps platform P0 vertical slice
+
+The Student-only `/[locale]/workbench` route and the shared lesson renderer use the same native Docker port-publishing component. Studio inserts the allowlisted marker into the existing localized Markdown block shape. It fills the active locale and the other locale when the lesson already has a title there. The marker's expected contents are:
+
+````markdown
+```azaly-simulation
+docker-port-publishing@1
+```
+````
+
+A dedicated marker for an unsupported scenario shows localized unavailable feedback. Other Markdown continues through the existing safe renderer. All persisted course content follows the current authoring and importer contracts.
+
+The browser reducer accepts bounded actions for configuring the mapping, starting and stopping the model, sending a test request, and resetting. An enrolled lesson stores version 1 practice state in `sessionStorage`, scoped by enrollment, lesson, and block IDs. Invalid or incompatible state falls back to the initial fixture. Standalone Workbench and Studio preview use in-memory practice state. Synthetic responses do not update course or lab evidence. The simulator has no API, shell, or Docker access. [Docker reference](https://docs.docker.com/engine/network/port-publishing/)

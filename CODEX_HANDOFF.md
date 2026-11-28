@@ -21,6 +21,12 @@ Phase 11 sets the package version to `1.0.0` and passed the local cumulative pla
 
 Version `1.1.0` adds the Linux file permissions and Prometheus metrics exposition exercises alongside NGINX. Migration `0013_multi_track_real_labs` adds the template links and enables the new checker pairs in the existing database. The lab bridge and controller must use the updated worker protocol and the controller must use the newly approved sandbox image ID before the updated app enables starts. [Lab architecture](LAB_ARCHITECTURE.md#phase-12-multi-track-workspaces) · [Phase 12 evidence](PLANS.md#phase-12--multi-track-real-labs-expansion)
 
+## DevOps platform P0 slice
+
+Version `1.2.0` adds a searchable course outline, a focused Studio editor and live learner preview, canonical lesson links, and a bilingual Docker port-publishing simulation. Staff can insert it into a lesson from Studio. Students can use it in a published lesson or from **Workbench** in the workspace. [Implementation and acceptance map](DEVOPS_PLATFORM_IMPLEMENTATION.md) · [Verification evidence](PLANS.md#devops-platform-p0-vertical-slice)
+
+`src/features/simulation` owns the versioned practice marker, bounded state transition, and bilingual instructional copy. `app/_components/lesson-content.tsx` shares rendering between Studio and Learn. Course publication, enrollment ownership, grading, and lab provisioning stay with their existing services. [Architecture](ARCHITECTURE.md#devops-platform-p0-vertical-slice)
+
 ## Release and operating state
 
 | Check | Observed for `v1.1.0` |

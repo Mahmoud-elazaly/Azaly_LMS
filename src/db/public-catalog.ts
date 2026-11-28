@@ -1,4 +1,4 @@
-import { and, desc, eq, isNull, isNotNull, lte } from 'drizzle-orm';
+import { and, desc, eq, isNull, isNotNull, lte, sql } from 'drizzle-orm';
 import { database } from '@/db/client';
 import { courses, courseTranslations, courseVersions } from '@/db/schema';
 import type { Locale } from '@/i18n/locales';
@@ -17,6 +17,8 @@ export async function readPublicCatalog(locale: Locale, slug?: string) {
     slug: courses.slug,
     title: courseTranslations.title,
     summary: courseTranslations.summary,
+    languages: sql<Locale[]>`(select array_agg(available.locale::text order by available.locale)
+      from ${courseTranslations} as available where available.version_id = ${latest.id})`,
   }).from(courses)
     .innerJoin(latest, eq(latest.courseId, courses.id))
     .innerJoin(courseTranslations, and(

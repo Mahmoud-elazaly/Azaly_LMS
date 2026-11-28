@@ -8,7 +8,9 @@ const en = {
   bookmarks: 'Bookmarked lessons', quizzes: 'Quizzes', submit: 'Submit answers',
   outline: 'Course outline', jumpToLesson: 'Skip to current lesson', codeExample: 'Code example',
   grades: 'Grade history', score: 'Score', noGrades: 'No graded attempts yet.', pending: 'Saving…',
-  enrollment: 'Enrolled course',
+  enrollment: 'Enrolled course', previousLesson: 'Previous lesson', nextLesson: 'Next lesson',
+  activities: 'Course activities', reading: 'Reading', labWorkspace: 'Guided Labs', courseLanguages: 'Available languages',
+  unsupportedBlock: 'This part of the lesson is unavailable.',
 };
 const ar: typeof en = {
   learning: 'تعلّمي', enroll: 'التسجيل في الدورة', signInToEnroll: 'سجّل الدخول للتسجيل في الدورة', empty: 'لم تسجّل في أي دورة بعد.',
@@ -18,7 +20,9 @@ const ar: typeof en = {
   bookmarks: 'الدروس المحفوظة', quizzes: 'الاختبارات', submit: 'إرسال الإجابات',
   outline: 'مخطّط الدورة', jumpToLesson: 'انتقل إلى الدرس الحالي', codeExample: 'مثال برمجي',
   grades: 'سجل الدرجات', score: 'الدرجة', noGrades: 'لا توجد محاولات مصحّحة بعد.', pending: 'جارٍ الحفظ…',
-  enrollment: 'الدورة المسجّلة',
+  enrollment: 'الدورة المسجّلة', previousLesson: 'الدرس اللي قبله', nextLesson: 'الدرس اللي بعده',
+  activities: 'أنشطة الدورة', reading: 'القراءة', labWorkspace: 'المعامل الموجّهة', courseLanguages: 'اللغات المتاحة',
+  unsupportedBlock: 'الجزء ده من الدرس مش متاح.',
 };
 
 export function learningCopy(locale: Locale) { return locale === 'ar' ? ar : en; }

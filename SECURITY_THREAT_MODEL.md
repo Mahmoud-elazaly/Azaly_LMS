@@ -83,3 +83,12 @@ Deployment-specific restore, monitoring, load, and security checks remain prereq
 | Additional tracks multiply capacity or allow reach into infrastructure | Global and per-learner caps and rate limits apply across tracks. Every sandbox uses the existing non-root limits, network-none namespace, read-only root, and bounded writable tmpfs. Expiry and reconciliation cover all templates. |
 
 The PostgreSQL entry points keep the scoped non-login owner, fixed `pg_catalog` search path, and revoked PUBLIC execution. Only the isolated controller has a Docker socket. [Phase 12 evidence](PLANS.md#phase-12--multi-track-real-labs-expansion)
+
+## DevOps platform foundation
+
+Course landing aggregates the languages attached to the same eligible publication used for its title and summary. The catalog reader continues to use public metadata tables with its existing grants. The learner and staff preview share the existing safe Markdown and Mermaid path. Staff drafts and learner snapshots continue to enter that renderer through their respective authorized services. [Platform rollout risks](DEVOPS_PLATFORM_IMPLEMENTATION.md#migration-and-rollout)
+
+
+## Browser practice boundary
+
+The Docker port-publishing model uses fixed data, validated actions, and synthetic output. The browser stores only versioned activity state for an enrolled lesson, under the enrollment, lesson, and block IDs. Studio preview and Workbench use in-memory state. Approved Markdown markers choose only the built-in simulation. Lesson access, learner credit, Real Lab provisioning, and PostgreSQL policy retain their existing enforcement paths.

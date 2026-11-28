@@ -16,7 +16,10 @@ const en = {
   conflict: 'This draft changed or the slug is in use. Reload before trying again.',
   unavailable: 'The course builder is unavailable.', denied: 'You do not have access to this course builder.',
   empty: 'No courses to edit.', pending: 'Working…', courseList: 'Courses', unpublished: 'Course unpublished.',
-  coursePublished: 'Course published.',
+  coursePublished: 'Course published.', curriculum: 'Curriculum', unsaved: 'Unsaved changes',
+  builderSections: 'Course editing sections', overview: 'Overview', quizzes: 'Quizzes', guidedLabs: 'Guided Labs',
+  untitledModule: 'Untitled module', untitledLesson: 'Untitled lesson',
+  confirmRemove: 'Remove this item from the draft?',
 };
 const ar: typeof en = {
   builder: 'منشئ الدورات', preview: 'معاينة المسودة', create: 'إنشاء دورة', slug: 'معرّف الدورة', position: 'ترتيب الدليل',
@@ -34,7 +37,10 @@ const ar: typeof en = {
   conflict: 'تغيّرت المسودة أو أن المعرّف مستخدم. أعد تحميل الصفحة وحاول مجدداً.',
   unavailable: 'منشئ الدورات غير متاح.', denied: 'ليس لديك صلاحية الوصول إلى منشئ هذه الدورة.',
   empty: 'لا توجد دورات للتحرير.', pending: 'جارٍ التنفيذ…', courseList: 'الدورات', unpublished: 'تم إلغاء نشر الدورة.',
-  coursePublished: 'تم نشر الدورة.',
+  coursePublished: 'تم نشر الدورة.', curriculum: 'المنهج', unsaved: 'تغييرات لسه ما اتحفظتش',
+  builderSections: 'أقسام تحرير الدورة', overview: 'بيانات الدورة', quizzes: 'الاختبارات', guidedLabs: 'المعامل الموجّهة',
+  untitledModule: 'وحدة بدون عنوان', untitledLesson: 'درس بدون عنوان',
+  confirmRemove: 'تحذف العنصر ده من المسودة؟',
 };
 
 export function builderCopy(locale: Locale) { return locale === 'ar' ? ar : en; }

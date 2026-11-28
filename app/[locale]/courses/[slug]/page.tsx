@@ -1,10 +1,11 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { readPublicCatalog } from '@/db/public-catalog';
-import { isLocale } from '@/i18n/locales';
+import { direction, isLocale } from '@/i18n/locales';
 import { copy } from '@/i18n/messages';
 import { currentPrincipal } from '@/features/identity/session';
 import { learningCopy } from '@/features/learning/copy';
+import { AccountIcon } from '../../../_components/account-icon';
 import { EnrollButton } from '../../../_components/learning';
 
 export const dynamic = 'force-dynamic';
@@ -20,14 +21,30 @@ export default async function Course({ params }: PageProps<'/[locale]/courses/[s
   if (courses && !courses.length) notFound();
   const course = courses?.[0];
   const principal = await currentPrincipal().catch(() => null);
+  const labels = learningCopy(locale);
 
   return <article className="page-copy">
     <Link href={`/${locale}/courses`}>{t('back')}</Link>
-    <h1>{course?.title ?? t('courses')}</h1>
-    <p>{course?.summary ?? t('unavailable')}</p>
-    {course && !principal && <Link href={`/${locale}/login?next=${encodeURIComponent(`/${locale}/courses/${course.slug}`)}`}>
-      {learningCopy(locale).signInToEnroll}
-    </Link>}
-    {course && principal?.role === 'STUDENT' && <EnrollButton slug={course.slug} locale={locale} />}
+    {course ? <header className="notice course-landing">
+      <div className="course-landing-identity">
+        <span className="card-icon"><AccountIcon name="book" /></span>
+        <bdi className="course-slug" dir="ltr" translate="no">{course.slug}</bdi>
+      </div>
+      <h1>{course.title}</h1>
+      <p>{course.summary}</p>
+      <div className="course-landing-languages">
+        <h2>{labels.courseLanguages}</h2>
+        <ul className="workspace-metadata">
+          {course.languages.map((language) => <li key={language}>
+            <bdi className="workspace-chip" lang={language} dir={direction(language)}>{copy(language)('localeName')}</bdi>
+          </li>)}
+        </ul>
+      </div>
+      {!principal && <Link className="identity-button primary-action course-landing-action"
+        href={`/${locale}/login?next=${encodeURIComponent(`/${locale}/courses/${course.slug}`)}`}>
+        {labels.signInToEnroll}
+      </Link>}
+      {principal?.role === 'STUDENT' && <EnrollButton slug={course.slug} locale={locale} />}
+    </header> : <><h1>{t('courses')}</h1><p role="alert">{t('unavailable')}</p></>}
   </article>;
 }

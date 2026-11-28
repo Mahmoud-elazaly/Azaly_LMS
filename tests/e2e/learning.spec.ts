@@ -81,6 +81,8 @@ test.describe('learner experience on an isolated database', () => {
 
       await page.setViewportSize({ width: 375, height: 812 });
       await page.goto(`/ar/courses/${slug}`);
+      const languages = page.locator('.course-landing-languages').getByRole('list');
+      await expect(languages.getByRole('listitem')).toHaveText(['العربية', 'English']);
       await page.getByRole('button', { name: 'التسجيل في الدورة' }).click();
       await expect(page).toHaveURL(/\/ar\/learning\?id=/);
       await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
