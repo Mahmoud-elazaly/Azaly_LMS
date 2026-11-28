@@ -512,3 +512,19 @@ Work started from `3f530c4` on `feat/devops-platform-foundation` in a separate w
 | `git diff --check` | Passed. |
 
 The rehearsal covered synthetic data and existing test cluster roles. Full environment recovery, including role recreation, remains open. The foundation uses the existing migrations. Approval of the migration and risk plan and verification of the full Prometheus/Grafana slice remain open.
+
+
+## DevOps platform P0 vertical slice
+
+Synced `main` at `3f530c4` with `git pull --ff-only origin main`, created `feat/devops-platform-p0` from that checkout in an isolated worktree, and brought forward the locally verified Studio and Learn foundation. The P0 slice uses the existing Markdown block shape to add bilingual Docker port-publishing practice. [Scope and acceptance coverage](DEVOPS_PLATFORM_IMPLEMENTATION.md)
+
+| Command or check | Observed result |
+| --- | --- |
+| `python3 -B .agents/skills/ui-ux-pro-max/scripts/search.py 'online course' --domain product --rtl` and Next.js stack search | Reviewed responsive learner and Studio controls and kept the simulator in a client component. |
+| `bash -n infra/verify-phase4.sh` and `git diff --check` | Passed. |
+| GitHub rules for `main` | The active ruleset requires a pull request and the `verify` status check. |
+| First `bash infra/verify.sh` | Exited 1 during build typechecking because a browser fixture variable shadowed the DOM `document` in the viewport assertion. Renamed the fixture variable before rerunning. |
+| Second `bash infra/verify.sh` | Exited 0. Lint, typecheck, builds, 71 unit tests, 27 Chromium tests, 11 SQL permission suites, and 6 historical upgrade rehearsals passed. Browser credential isolation, the Prometheus/Grafana practice stack, and lab worker expiry and reconciliation passed. |
+| P0 Chromium scenario | Studio draft privacy, focused preview, versioned marker fallback, publication, keyboard feedback, reset, and canonical IDs passed. Both locales passed at 390×844, 1280×800, and 1440×900 under Light, Dark, and both System preferences. Feedback met 4.5:1 contrast. Practice sent no requests to the modeled address and awarded no course credit. |
+
+**Needs verification** for follow-on scope includes independent Egyptian Arabic review, full environment recovery, large-course concurrency benchmarks, and the PromQL portability slice.

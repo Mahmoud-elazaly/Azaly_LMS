@@ -4,6 +4,9 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState, type Dispatch, type FormEvent, type SetStateAction } from 'react';
 import { assessmentCopy } from '@/features/assessment/copy';
 import { importBankQuestion, type BankQuestion } from '@/features/assessment/policy';
+import { selectedCoursePath } from '@/features/identity/return-path';
+import { portPublishingBlock, simulationBlock } from '@/features/simulation/lesson-block';
+import { simulationCopy } from '@/features/simulation/copy';
 import { CourseOutline } from './course-outline';
 import { LessonContent } from './lesson-content';
 import { SnippetLines } from './snippet-lines';
@@ -64,29 +67,43 @@ export function CourseCreator({ locale }: { locale: Locale }) {
   </form>;
 }
 
-function LessonEditor({ lesson, language, text, onChange }: {
-  lesson: Lesson; language: Locale; text: Labels; onChange: (value: Lesson) => void;
+function LessonEditor({ lesson, language, locale, text, onChange }: {
+  lesson: Lesson; language: Locale; locale: Locale; text: Labels; onChange: (value: Lesson) => void;
 }) {
   function setBlocks(blocks: Block[]) { onChange({ ...lesson, blocks }); }
+  function addPractice() {
+    const other = language === 'ar' ? 'en' : 'ar';
+    const translations = { [language]: portPublishingBlock };
+    if (lesson.titles[other]?.trim()) translations[other] = portPublishingBlock;
+    setBlocks([...lesson.blocks, { id: crypto.randomUUID(), type: 'markdown', translations }]);
+  }
+
   return <div className="notice builder-fields">
     <label>{text.lessonTitle}<input dir={direction(language)} value={lesson.titles[language] ?? ''}
       onChange={(event) => onChange({ ...lesson, titles: { ...lesson.titles, [language]: event.target.value } })} /></label>
-    {lesson.blocks.map((block, index) => <div key={block.id} className="builder-fields">
-      <label>{text.blockType}<select value={block.type} onChange={(event) => {
-        const type = blockTypes.find((kind) => kind === event.target.value);
-        if (type) setBlocks(replace(lesson.blocks, index, { ...block, type }));
-      }}>
-        {blockTypes.map((type) => <option key={type} value={type}>{text[type]}</option>)}
-      </select></label>
-      <label>{text.blockText}<textarea rows={3} translate={block.type === 'code' ? 'no' : undefined} dir={block.type === 'code' ? 'ltr' : direction(language)}
-        value={block.translations[language] ?? ''} onChange={(event) => setBlocks(replace(lesson.blocks, index, {
-          ...block, translations: { ...block.translations, [language]: event.target.value },
-        }))} /></label>
-      <OrderedControls items={lesson.blocks} index={index} onChange={setBlocks} text={text} confirmRemove={text.confirmRemove} />
-    </div>)}
-    <button type="button" className="identity-button" onClick={() => setBlocks([
-      ...lesson.blocks, { id: crypto.randomUUID(), type: 'paragraph', translations: {} },
-    ])}>{text.addBlock}</button>
+    {lesson.blocks.map((block, index) => {
+      const technical = block.type === 'code' || (block.type === 'markdown' && simulationBlock(block.translations[language] ?? '') !== null);
+      return <div key={block.id} className="builder-fields">
+        <label>{text.blockType}<select value={block.type} onChange={(event) => {
+          const type = blockTypes.find((kind) => kind === event.target.value);
+          if (type) setBlocks(replace(lesson.blocks, index, { ...block, type }));
+        }}>
+          {blockTypes.map((type) => <option key={type} value={type}>{text[type]}</option>)}
+        </select></label>
+        <label>{text.blockText}<textarea rows={3} translate={technical ? 'no' : undefined} dir={technical ? 'ltr' : direction(language)}
+          value={block.translations[language] ?? ''} onChange={(event) => setBlocks(replace(lesson.blocks, index, {
+            ...block, translations: { ...block.translations, [language]: event.target.value },
+          }))} /></label>
+        <OrderedControls items={lesson.blocks} index={index} onChange={setBlocks} text={text} confirmRemove={text.confirmRemove} />
+      </div>;
+    })}
+    <div className="builder-controls">
+      <button type="button" className="identity-button" onClick={() => setBlocks([
+        ...lesson.blocks, { id: crypto.randomUUID(), type: 'paragraph', translations: {} },
+      ])}>{text.addBlock}</button>
+      <button type="button" className="identity-button" disabled={lesson.blocks.length >= 50}
+        onClick={addPractice}>{simulationCopy(locale).add}</button>
+    </div>
   </div>;
 }
 
@@ -110,7 +127,7 @@ type Selection = { moduleId: string; lessonId?: string };
 
 function CurriculumEditor({ modules, language, locale, text, selection, onSelect, onChange }: {
   modules: Module[]; language: Locale; locale: Locale; text: Labels; selection: Selection | undefined;
-  onSelect: (value: Selection) => void; onChange: (value: Module[]) => void;
+  onSelect: (value: Selection | undefined) => void; onChange: (value: Module[]) => void;
 }) {
   const moduleIndex = modules.findIndex(({ id }) => id === selection?.moduleId);
   const courseModule = modules[moduleIndex];
@@ -151,13 +168,17 @@ function CurriculumEditor({ modules, language, locale, text, selection, onSelect
           onChange={(event) => setModule({ ...courseModule, titles: { ...courseModule.titles, [language]: event.target.value } })} /></label>
         <OrderedControls items={modules} index={moduleIndex} onChange={(next) => {
           onChange(next);
-          if (next.every(({ id }) => id !== courseModule.id) && next.length > 0) onSelect({ moduleId: next[0].id });
+          if (next.every(({ id }) => id !== courseModule.id)) {
+            onSelect(next[0] && { moduleId: next[0].id, lessonId: next[0].lessons[0]?.id });
+          }
         }} text={text} confirmRemove={text.confirmRemove} />
         {lesson && <div className="builder-fields" key={lesson.id}>
-          <LessonEditor lesson={lesson} language={language} text={text}
+          <LessonEditor lesson={lesson} language={language} locale={locale} text={text}
             onChange={(value) => setLessons(replace(courseModule.lessons, lessonIndex, value))} />
-          <OrderedControls items={courseModule.lessons} index={lessonIndex} onChange={setLessons}
-            text={text} confirmRemove={text.confirmRemove} />
+          <OrderedControls items={courseModule.lessons} index={lessonIndex} onChange={(next) => {
+            setLessons(next);
+            if (next.every(({ id }) => id !== lesson.id)) onSelect({ moduleId: courseModule.id });
+          }} text={text} confirmRemove={text.confirmRemove} />
         </div>}
         <button type="button" className="identity-button" onClick={addLesson}>{text.addLesson}</button>
       </div>}
@@ -262,11 +283,15 @@ function DraftPreview({ document, locale, selection }: {
   </article>;
 }
 
-export function CourseEditor({ locale, draft, bank }: { locale: Locale; draft: CourseDraft; bank: BankQuestion[] }) {
+export function CourseEditor({ locale, draft, bank, lessonId }: {
+  locale: Locale; draft: CourseDraft; bank: BankQuestion[]; lessonId?: string;
+}) {
   const router = useRouter();
   const text = builderCopy(locale);
   const [language, setLanguage] = useState(locale);
   const [selection, setSelection] = useState<Selection | undefined>(() => {
+    const selected = draft.document.modules.find((item) => item.lessons.some(({ id }) => id === lessonId));
+    if (selected) return { moduleId: selected.id, lessonId };
     const first = draft.document.modules[0];
     return first && { moduleId: first.id, lessonId: first.lessons[0]?.id };
   });
@@ -278,6 +303,11 @@ export function CourseEditor({ locale, draft, bank }: { locale: Locale; draft: C
   const [pending, setPending] = useState(false);
   const [feedback, setFeedback] = useState<{ error: boolean; message: string }>();
   const dirty = saved !== document;
+
+  function select(next: Selection | undefined) {
+    setSelection(next);
+    window.history.replaceState(null, '', selectedCoursePath(locale, 'builder', draft.id, next?.lessonId));
+  }
 
   useEffect(() => {
     if (!dirty) return;
@@ -353,7 +383,7 @@ export function CourseEditor({ locale, draft, bank }: { locale: Locale; draft: C
         <DocumentFields document={document} setDocument={setDocument} language={language} text={text} />
       </div>
       <CurriculumEditor modules={document.modules} language={language} locale={locale} text={text}
-        selection={selection} onSelect={setSelection} onChange={(modules) => setDocument({ ...document, modules })} />
+        selection={selection} onSelect={select} onChange={(modules) => setDocument({ ...document, modules })} />
       <section className="builder-fields" id="studio-quizzes" tabIndex={-1}>
         <h2>{text.quizzes}</h2>
         <QuizFields document={document} setDocument={setDocument} language={language} text={text} locale={locale} bank={bank} />

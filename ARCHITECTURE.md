@@ -58,3 +58,18 @@ The Knowledge Graph and Weakest Concepts use template-specific practice links. T
 Studio scopes the active lesson editor by the existing module and lesson IDs. Draft edits continue through the existing version-checked authoring command. Studio preview and the published player render supported lesson blocks through `app/_components/lesson-content.tsx`. The curriculum outline uses the localized titles for search and the canonical IDs for selection. Learner navigation persists the selected lesson through the existing enrollment command.
 
 Course landing reads available languages from the same published revision as its public title and summary. The catalog reader still uses the three existing metadata tables. Snapshot access remains owned by authoring and learning services. [Platform implementation](DEVOPS_PLATFORM_IMPLEMENTATION.md)
+
+
+## DevOps platform P0 vertical slice
+
+The Student-only `/[locale]/workbench` route and the shared lesson renderer use the same native Docker port-publishing component. Studio inserts the allowlisted marker into the existing localized Markdown block shape. It fills the active locale and the other locale when the lesson already has a title there. The marker's expected contents are:
+
+````markdown
+```azaly-simulation
+docker-port-publishing@1
+```
+````
+
+A dedicated marker for an unsupported scenario shows localized unavailable feedback. Other Markdown continues through the existing safe renderer. All persisted course content follows the current authoring and importer contracts.
+
+The browser reducer accepts bounded actions for configuring the mapping, starting and stopping the model, sending a test request, and resetting. An enrolled lesson stores version 1 practice state in `sessionStorage`, scoped by enrollment, lesson, and block IDs. Invalid or incompatible state falls back to the initial fixture. Standalone Workbench and Studio preview use in-memory practice state. Synthetic responses do not update course or lab evidence. The simulator has no API, shell, or Docker access. [Docker reference](https://docs.docker.com/engine/network/port-publishing/)

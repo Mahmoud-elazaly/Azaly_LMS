@@ -3,14 +3,14 @@ import { isLabTemplateVersion, realLabHref } from '../real-lab/catalog';
 import type { Locale } from '../../i18n/locales';
 
 const destinations = new Set(['dashboard', 'profile', 'admin', 'admin/users', 'admin/reports', 'instructor', 'student',
-  'builder', 'learning', 'real-lab', 'question-bank', 'guided-reviews', 'knowledge-graph', 'mastery']);
+  'builder', 'learning', 'workbench', 'real-lab', 'question-bank', 'guided-reviews', 'knowledge-graph', 'mastery']);
 
 export function selectedCoursePath(locale: Locale, page: 'builder' | 'learning', id: unknown, lesson?: unknown) {
   const base = `/${locale}/${page}`;
   const selection = z.uuid().safeParse(id);
   if (!selection.success) return base;
   const lessonId = z.uuid().safeParse(lesson);
-  return `${base}?id=${selection.data}${page === 'learning' && lessonId.success ? `&lesson=${lessonId.data}` : ''}`;
+  return `${base}?id=${selection.data}${lessonId.success ? `&lesson=${lessonId.data}` : ''}`;
 }
 
 export function returnPath(locale: Locale, value: unknown) {

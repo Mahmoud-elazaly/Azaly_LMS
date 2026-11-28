@@ -2,6 +2,9 @@ import type { ReactNode } from 'react';
 import { learningCopy } from '@/features/learning/copy';
 import type { PlayerBlock } from '@/features/learning/service';
 import type { Locale } from '@/i18n/locales';
+import { simulationBlock } from '@/features/simulation/lesson-block';
+import { simulationCopy } from '@/features/simulation/copy';
+import { PortPublishing } from './port-publishing';
 import { LessonMarkdown } from './lesson-markdown';
 
 type BlockRenderer = (block: PlayerBlock, locale: Locale) => ReactNode;
@@ -15,11 +18,17 @@ const renderers: Record<PlayerBlock['type'], BlockRenderer> = {
   markdown: (block, locale) => <LessonMarkdown source={block.text} locale={locale} codeLabel={learningCopy(locale).codeExample} />,
 };
 
-export function LessonContent({ blocks, locale }: { blocks: PlayerBlock[]; locale: Locale }) {
-  return blocks.map((block) => <LessonBlock key={block.id} block={block} locale={locale} />);
+export function LessonContent({ blocks, locale, practiceScope }: {
+  blocks: PlayerBlock[]; locale: Locale; practiceScope?: string;
+}) {
+  return blocks.map((block) => <LessonBlock key={block.id} block={block} locale={locale}
+    practiceScope={practiceScope && `${practiceScope}:${block.id}`} />);
 }
 
-function LessonBlock({ block, locale }: { block: PlayerBlock; locale: Locale }) {
+function LessonBlock({ block, locale, practiceScope }: { block: PlayerBlock; locale: Locale; practiceScope?: string }) {
+  const scenario = block.type === 'markdown' ? simulationBlock(block.text) : null;
+  if (scenario === 'unsupported') return <p className="notice">{simulationCopy(locale).unsupported}</p>;
+  if (scenario) return <PortPublishing locale={locale} practiceScope={practiceScope} />;
   if (Object.hasOwn(renderers, block.type)) return renderers[block.type](block, locale);
   return <p className="notice">{learningCopy(locale).unsupportedBlock}</p>;
 }

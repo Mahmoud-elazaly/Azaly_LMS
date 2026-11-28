@@ -96,3 +96,10 @@ Run `bash infra/verify.sh` for the cumulative Phases 1–11 gate.
 Run the cumulative `bash infra/verify.sh` entry point. The Studio browser scenario collapses a module, searches for a lesson, opens it with the keyboard, previews its LTR code, and saves and publishes through the existing scoped authoring flow. The learner scenario verifies available languages on the course landing and continues through enrollment, bookmarking, progress, locale switching, and grading. The curated-course test opens collapsed modules and repeats the existing bilingual, mobile, and desktop checks.
 
 [Product acceptance coverage](DEVOPS_PLATFORM_IMPLEMENTATION.md#acceptance-coverage) · [Observed gate results](PLANS.md#devops-platform-foundation)
+
+
+## DevOps platform P0 vertical slice
+
+The cumulative gate runs `tests/unit/port-publishing.test.ts` and `tests/e2e/devops-platform.spec.ts`. Unit coverage checks supported transitions, stopped and running behavior, reset, out-of-range actions, malformed snapshots, and versioned markers. Chromium covers private draft preview, publication, embedded practice, the Student Workbench, and relative LTR and RTL layout at 390×844, 1280×800, and 1440×900 under Light, Dark, and both System preferences.
+
+The browser scenario verifies practice feedback and reset, canonical Studio and learner URLs across locales, preserved course progress, and zero course writes from practice actions. [Gate results and open items](PLANS.md#devops-platform-p0-vertical-slice)

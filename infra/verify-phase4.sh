@@ -187,7 +187,7 @@ JS
         pnpm exec playwright test tests/e2e/production-boundaries.spec.ts
       fi
       if [ "${PHASE12_TEST:-}" = 1 ]; then
-        pnpm exec playwright test tests/e2e/phase12.spec.ts
+        pnpm exec playwright test tests/e2e/phase12.spec.ts tests/e2e/devops-platform.spec.ts
       fi
     '
     docker rm "$project-browser" >/dev/null

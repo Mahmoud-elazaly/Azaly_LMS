@@ -183,7 +183,7 @@ export function CoursePlayer({ locale, data, lessonId: explicitLesson }: { local
         </div>
         {lesson && <article id="current-lesson" ref={article} tabIndex={-1} className="notice builder-fields">
           <h2>{lesson.title}</h2>
-          <LessonContent blocks={lesson.blocks} locale={locale} />
+          <LessonContent blocks={lesson.blocks} locale={locale} practiceScope={`${data.id}:${lesson.id}`} />
           <div className="builder-controls">
             <button type="button" className="identity-button" disabled={pending || current?.completed}
               onClick={() => void update('complete', lesson.id)}>{current?.completed ? text.done : text.complete}</button>

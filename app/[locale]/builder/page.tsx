@@ -19,14 +19,15 @@ export default async function BuilderPage({ params, searchParams }: PageProps<'/
   if (!isLocale(locale)) notFound();
   const text = builderCopy(locale);
   const t = copy(locale);
-  const { id } = await searchParams;
+  const { id, lesson } = await searchParams;
   const principal = await currentPrincipal();
-  if (!principal) redirect(`/${locale}/login?next=${encodeURIComponent(selectedCoursePath(locale, 'builder', id))}`);
+  if (!principal) redirect(`/${locale}/login?next=${encodeURIComponent(selectedCoursePath(locale, 'builder', id, lesson))}`);
   if (!authorRoles.some((role) => role === principal.role)) {
     return <section className="page-copy"><h1>{text.builder}</h1><p>{text.denied}</p></section>;
   }
 
-  if (id !== undefined && !z.uuid().safeParse(id).success) notFound();
+  if ((id !== undefined && !z.uuid().safeParse(id).success) ||
+      (lesson !== undefined && (!id || !z.uuid().safeParse(lesson).success))) notFound();
   let result: { courses: Awaited<ReturnType<typeof listCourses>>; draft: Awaited<ReturnType<typeof readDraft>> | null;
     bank: Awaited<ReturnType<typeof listBankQuestions>> }
     | { error: string };
@@ -47,6 +48,8 @@ export default async function BuilderPage({ params, searchParams }: PageProps<'/
   return <section className="page-copy">
     <h1>{text.builder}</h1>
     <AuthoringNavigation locale={locale} active="builder" />
+    {draft && <CourseEditor key={draft.id} locale={locale} draft={draft} bank={bank}
+      lessonId={typeof lesson === 'string' ? lesson : undefined} />}
     <section className="notice creator-card" aria-labelledby="new-course">
       <h2 id="new-course">{t('newCourse')}</h2>
       <CourseCreator locale={locale} />
@@ -74,7 +77,6 @@ export default async function BuilderPage({ params, searchParams }: PageProps<'/
         })}
       </nav>}
     </section>
-    {draft && <CourseEditor key={draft.id} locale={locale} draft={draft} bank={bank} />}
     <section className="notice course-import-card" id="course-importer" aria-labelledby="course-import-title">
       <h2 id="course-import-title">{t('courseImporter')}</h2>
       <p>{t('importIntro')}</p>
